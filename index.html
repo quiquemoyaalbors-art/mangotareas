@@ -164,6 +164,7 @@ dialog .row button{flex:1}
  </section>
  <p class="note"><span class="sync" id="dot"></span><span id="note">Conectando…</span></p>
  <div class="who"><span id="whoami"></span><button id="cfgbtn">Cambiar</button></div>
+ <div class="who"><button id="resetbtn">Restablecer datos</button></div>
 </main>
 <div class="toast" id="toast" role="status"><span id="toasttxt"></span><button id="undo">Deshacer</button></div>
 
@@ -175,6 +176,14 @@ dialog .row button{flex:1}
   <input id="fname" autocomplete="given-name" required maxlength="20" placeholder="Por ejemplo, Jorge">
   <div class="err" id="ferr"></div>
   <div class="row"><button class="go" id="fsave" type="submit">Entrar</button></div>
+ </form>
+</dialog>
+
+<dialog id="reset">
+ <form id="resetf" method="dialog">
+  <h2>¿Empezar de cero?</h2>
+  <p>Se borran todas las fechas, el cariño y la temporada, en tu móvil y en el de los demás. No se puede deshacer.</p>
+  <div class="row"><button class="sec" id="rno" type="button">Cancelar</button><button class="go" type="submit">Borrar todo</button></div>
  </form>
 </dialog>
 
@@ -348,6 +357,17 @@ pet.addEventListener('click',e=>{
   h.style.left=((e.clientX?e.clientX-r.left:r.width/2)+(k-1)*14)+'px';h.style.top=(e.clientY?e.clientY-r.top:r.height/3)+'px';
   h.style.setProperty('--dx',((k-1)*30)+'px');h.style.animationDelay=(k*.12)+'s';pet.appendChild(h);setTimeout(()=>h.remove(),1800)}
  render();
+});
+
+/* ---- restablecer ---- */
+$('resetbtn').addEventListener('click',()=>$('reset').showModal());
+$('rno').addEventListener('click',()=>$('reset').close());
+$('resetf').addEventListener('submit',e=>{
+ e.preventDefault();$('reset').close();
+ S={tasks:{},season:'auto',love:{date:'',n:0}};
+ for(const t of TASKS)put(t.id,{_log:'restablecido',last:'',hist:[],by:U.name});
+ put('carino',{date:'',n:0});put('ajustes',{season:'auto'});
+ render();toast('Datos borrados',null);
 });
 
 /* ---- configuración ---- */
