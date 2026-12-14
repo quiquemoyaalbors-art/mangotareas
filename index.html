@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tareas de Mango</title>
+<meta name="description" content="Las tareas de cuidado de Mango: pipeta, comida, agua, arenero y cariño.">
+<meta name="theme-color" content="#ffb43a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mango">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8ec,#1d140d);
+--band:light-dark(#ffb43a,#9a5a12);
+--ink:light-dark(#2b1a10,#fbeedd);
+--soft:light-dark(#7a5a44,#c9ae96);
+--card:light-dark(#ffffff,#2a1d13);
+--line:light-dark(#f1dfc4,#3d2b1d);
+--track:light-dark(#f6ead8,#3a2a1c);
+--ok:light-dark(#2f8f5b,#5fd394);
+--warn:light-dark(#d9790b,#ffb84d);
+--late:light-dark(#d63a3f,#ff7a7e);
+--accent:#d63a3f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{background:var(--band);padding:max(18px,env(safe-area-inset-top)) 16px 0;position:relative;overflow:hidden}
+.hwrap{max-width:720px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:end;gap:8px}
+.htxt{padding-bottom:22px}
+h1{font-size:clamp(34px,9vw,52px);color:#2b1a10}
+:root[data-theme=dark] h1,:root[data-theme=dark] .sum{color:#fff3e2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1,:root:not([data-theme=light]) .sum{color:#fff3e2}}
+.sum{margin:10px 0 0;font-weight:700;color:#4a2c14;font-size:16px}
+.pet{position:relative;justify-self:center;width:100%;max-width:300px;border:0;background:none;padding:0;touch-action:manipulation}
+.pet svg{display:block;width:100%;height:auto}
+.pet .body{transform-origin:150px 250px;transition:transform .25s}
+.pet.purr .body{animation:purr .5s ease-in-out 3}
+.pet .tail{transform-origin:215px 235px;animation:tail 3s ease-in-out infinite}
+.pet .eyes-open{transition:opacity .15s}.pet .eyes-closed{opacity:0;transition:opacity .15s}
+.pet.purr .eyes-open{opacity:0}.pet.purr .eyes-closed{opacity:1}
+@keyframes purr{0%,100%{transform:scale(1)}50%{transform:scale(1.03,.97)}}
+@keyframes tail{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+.heart{position:absolute;pointer-events:none;font-size:26px;color:var(--accent);animation:up 1.4s ease-out forwards}
+@keyframes up{from{opacity:1;transform:translate(-50%,0) scale(.6)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),-120px) scale(1.3)}}
+.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#2b1a10;color:#fff3e2;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:20px 16px max(40px,env(safe-area-inset-bottom))}
+.love{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:18px;font-weight:700}
+.love .dot{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none}
+.love.done .dot{background:var(--accent)}
+.list{display:grid;gap:14px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.top{display:flex;align-items:center;gap:12px}
+.ico{width:48px;height:48px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--track)}
+.ico svg{width:30px;height:30px}
+.tt{flex:1}
+.tt h2{font-size:22px}
+.tt p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.st{font-weight:800;font-size:15px;text-align:end;white-space:nowrap}
+.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.late{color:var(--late)}
+.bar{height:10px;background:var(--track);border-radius:99px;margin:14px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .4s}
+.bar i.warn{background:var(--warn)}.bar i.late{background:var(--late)}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:var(--soft)}
+.meta b{color:var(--ink)}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.go{flex:1 1 160px;min-height:48px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px}
+.go.did{background:var(--track);color:var(--ok)}
+.sec{min-height:48px;border:1px solid var(--line);background:transparent;border-radius:14px;padding:0 14px;font-weight:700;font-size:15px}
+.edit{display:none;margin-top:12px;gap:8px;align-items:center;flex-wrap:wrap}
+.edit.on{display:flex}
+.edit input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.hist{font-size:13px;color:var(--soft);margin:10px 0 0}
+.season{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.season h3{font-size:19px;margin-bottom:4px}
+.season p{margin:0 0 10px;color:var(--soft);font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:12px;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#2b1a10}
+.note{font-size:13px;color:var(--soft);text-align:center;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-weight:700;transition:transform .25s;z-index:9;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+.toast button{white-space:nowrap;flex:none;min-height:40px;border:0;border-radius:12px;background:var(--band);color:#2b1a10;font-weight:800;padding:0 14px}
+@media(max-width:420px){.hwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sum{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+.who{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.who button{border:0;background:none;text-decoration:underline;color:var(--soft);font-weight:700;min-height:44px;padding:0 6px}
+.sync{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);margin-inline-end:6px;vertical-align:middle}
+.sync.ok{background:var(--ok)}.sync.err{background:var(--late)}.sync.busy{background:var(--warn)}
+.by{color:var(--soft)}
+dialog{border:0;border-radius:22px;padding:22px;max-width:min(420px,calc(100% - 32px));width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(30 18 10/.55)}
+dialog h2{font-size:26px;margin-bottom:6px}
+dialog p{margin:0 0 14px;color:var(--soft);font-size:15px}
+dialog label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+dialog input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+dialog .row{display:flex;gap:8px;margin-top:18px}
+dialog .row button{flex:1}
+#toasttxt{white-space:nowrap}
+.err{color:var(--late);font-weight:700;font-size:14px;min-height:20px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+ <div class="hwrap">
+  <div class="htxt">
+   <h1>Tareas de Mango</h1>
+   <p class="sum" id="sum">Cargando…</p>
+  </div>
+  <button class="pet" id="pet" aria-label="Acariciar a Mango">
+   <svg viewBox="0 0 300 280" aria-hidden="true">
+    <g class="tail"><path d="M215 238c40 4 70-20 62-58-4-18-22-22-24-8-3 18 4 40-40 44" fill="#8c8578" stroke="#211c18" stroke-width="5" stroke-linecap="round"/><path d="M270 176l-15 4M272 194l-16 0M268 212l-14-4M256 226l-10-8M240 234l-4-10" stroke="#2a241f" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <g class="body">
+     <path d="M70 280c-6-70 20-120 80-120s86 50 80 120z" fill="#8c8578" stroke="#211c18" stroke-width="5"/>
+     <path d="M118 280c0-40 14-66 32-66s32 26 32 66z" fill="#b8a48a"/>
+     <path d="M128 262c6-8 12-10 22-10s16 2 22 10" fill="#c48d55" opacity=".85"/>
+     <path d="M80 190q14 6 22 18M74 210q16 6 24 20M72 232q16 4 24 18M74 256q14 2 22 12M220 190q-14 6-22 18M226 210q-16 6-24 20M228 232q-16 4-24 18M226 256q-14 2-22 12" stroke="#2a241f" stroke-width="6" fill="none" stroke-linecap="round"/>
+     <path d="M126 178q24 10 48 0M122 196q28 10 56 0" stroke="#2a241f" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+     <path d="M78 70 66 8l52 36M222 70l12-62-52 36" fill="#8c8578" stroke="#211c18" stroke-width="5" stroke-linejoin="round"/>
+     <path d="M82 52 76 24l22 16M218 52l6-28-22 16" fill="#e0a8a0"/>
+     <path d="M78 30l8 12M222 30l-8 12" stroke="#f1ece4" stroke-width="2" stroke-linecap="round"/>
+     <ellipse cx="150" cy="100" rx="88" ry="72" fill="#8c8578" stroke="#211c18" stroke-width="5"/>
+     <path d="M122 70l8-32 20 24 20-24 8 32" stroke="#211c18" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="M136 30v22M164 30v22M118 32q-4 12 0 24M182 32q4 12 0 24" stroke="#211c18" stroke-width="5" fill="none" stroke-linecap="round"/>
+     <path d="M64 90q14 2 24 10M62 106q14 0 26 6M64 122q12-2 22 2M236 90q-14 2-24 10M238 106q-14 0-26 6M236 122q-12-2-22 2" stroke="#211c18" stroke-width="5" fill="none" stroke-linecap="round"/>
+     <path d="M98 106q6 10 20 12M202 106q-6 10-20 12" stroke="#211c18" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <ellipse cx="114" cy="96" rx="18" ry="18" fill="#cfc6b6"/><ellipse cx="186" cy="96" rx="18" ry="18" fill="#cfc6b6"/>
+     <path d="M136 112q14-6 28 0v22h-28z" fill="#b5ad9e"/>
+     <ellipse cx="150" cy="132" rx="34" ry="24" fill="#f1ece4"/>
+     <g class="eyes-open"><ellipse cx="114" cy="96" rx="13" ry="13" fill="#c9c25a" stroke="#211c18" stroke-width="3.5"/><ellipse cx="186" cy="96" rx="13" ry="13" fill="#c9c25a" stroke="#211c18" stroke-width="3.5"/><ellipse cx="114" cy="96" rx="4" ry="10" fill="#211c18"/><ellipse cx="186" cy="96" rx="4" ry="10" fill="#211c18"/><circle cx="118" cy="91" r="3" fill="#fff"/><circle cx="190" cy="91" r="3" fill="#fff"/></g>
+     <g class="eyes-closed" stroke="#211c18" stroke-width="5" fill="none" stroke-linecap="round"><path d="M102 98q12 10 24 0M174 98q12 10 24 0"/></g>
+     <path d="M143 116h14l-7 8z" fill="#b8746c" stroke="#211c18" stroke-width="2" stroke-linejoin="round"/>
+     <path d="M150 124q-4 10-14 8M150 124q4 10 14 8" stroke="#211c18" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <path d="M118 128l-56-8M118 136l-54 6M182 128l56-8M182 136l54 6" stroke="#f6f2ea" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+   </svg>
+   <span class="hint" id="hint">Tócala para darle cariño</span>
+  </button>
+ </div>
+</header>
+<main>
+ <div class="love" id="love"><span class="dot"></span><span id="lovetxt">Cariño de hoy: pendiente</span></div>
+ <div class="list" id="list"></div>
+ <section class="season">
+  <h3>Temporada de las fuentes</h3>
+  <p id="seasontxt"></p>
+  <div class="seg" id="seg">
+   <button data-s="auto">Auto</button>
+   <button data-s="invierno">Invierno</button>
+   <button data-s="medio">Entretiempo</button>
+   <button data-s="verano">Verano</button>
+  </div>
+ </section>
+ <p class="note"><span class="sync" id="dot"></span><span id="note">Conectando…</span></p>
+ <div class="who"><span id="whoami"></span><button id="cfgbtn">Cambiar</button></div>
+</main>
+<div class="toast" id="toast" role="status"><span id="toasttxt"></span><button id="undo">Deshacer</button></div>
+
+<dialog id="setup">
+ <form id="setupf" method="dialog">
+  <h2>Hola, ¿quién eres?</h2>
+  <p>Solo se pide una vez en cada móvil, para saber quién hace cada tarea.</p>
+  <label for="fname">Tu nombre</label>
+  <input id="fname" autocomplete="given-name" required maxlength="20" placeholder="Por ejemplo, Jorge">
+  <div class="err" id="ferr"></div>
+  <div class="row"><button class="go" id="fsave" type="submit">Entrar</button></div>
+ </form>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+{
+const ICONS={
+pipeta:'<svg viewBox="0 0 32 32"><path d="M20 4l8 8-3 3-8-8z" fill="#7a5a44"/><path d="M17 7l8 8-11 11c-2 2-5 2-7 0s-2-5 0-7z" fill="#4fa3e0" stroke="#2b1a10" stroke-width="2"/><circle cx="8" cy="24" r="1.6" fill="#fff"/></svg>',
+comida:'<svg viewBox="0 0 32 32"><path d="M3 16h26l-3 10H6z" fill="#d63a3f" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><circle cx="11" cy="13" r="3" fill="#a5672a"/><circle cx="17" cy="12" r="3" fill="#c07a30"/><circle cx="22" cy="14" r="2.6" fill="#a5672a"/></svg>',
+agua:'<svg viewBox="0 0 32 32"><path d="M16 3c5 7 9 12 9 17a9 9 0 0 1-18 0c0-5 4-10 9-17z" fill="#4fa3e0" stroke="#2b1a10" stroke-width="2"/><path d="M12 21a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+arenero:'<svg viewBox="0 0 32 32"><path d="M3 14h26l-2 13H5z" fill="#8f7aa8" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><path d="M6 14c3-3 6-3 9 0 3-3 7-3 11 0" fill="#e9cf9b" stroke="#2b1a10" stroke-width="2"/></svg>'
+};
+const SEASONS={invierno:{d:14,n:'invierno'},medio:{d:10.5,n:'entretiempo'},verano:{d:7,n:'verano'}};
+const TASKS=[
+ {id:'pipeta',name:'Pipeta',what:'Desparasitante, cada 4 meses',months:4},
+ {id:'comida',name:'Comida',what:'Cambiarla cada día',days:1},
+ {id:'agua',name:'Fuentes de agua',what:'Rellenar las 2 fuentes (2,5 L)',water:true},
+ {id:'arenero',name:'Arenero',what:'Cambiarlo cada 4 días',days:4}
+];
+const API=(window.MANGO_CONFIG&&window.MANGO_CONFIG.url||'').trim();
+const KEY=String(window.MANGO_CONFIG&&window.MANGO_CONFIG.clave||'').trim();
+const LS='mango-app-v1',LSU='mango-app-user';
+let S={tasks:{},season:'auto',love:{date:'',n:0}};
+let U={name:'',key:''};
+try{const r=localStorage.getItem(LS);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+try{const r=localStorage.getItem(LSU);if(r)U=Object.assign(U,JSON.parse(r))}catch(e){}
+const pending=new Map();let undoFn=null,toastT=0;
+const $=id=>document.getElementById(id);
+
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+Math.round(n));return iso(d)};
+const addMonths=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const fmt=s=>parse(s).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+const autoSeason=()=>{const m=new Date().getMonth();return m===11||m<=1?'invierno':(m>=5&&m<=7?'verano':'medio')};
+const curSeason=()=>S.season==='auto'?autoSeason():S.season;
+const waterDays=()=>SEASONS[curSeason()].d;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+
+function info(t){
+ const rec=S.tasks[t.id];
+ const interval=t.months?null:(t.water?waterDays():t.days);
+ if(!rec||!okDate(rec.last))return{none:true,interval};
+ const next=t.months?addMonths(rec.last,t.months):addDays(rec.last,interval);
+ const total=diff(rec.last,next)||1,gone=diff(rec.last,today()),left=diff(today(),next);
+ return{rec,next,left,pct:Math.max(4,Math.min(100,gone/total*100)),interval};
+}
+function status(i,t){
+ if(i.none)return['warn','Sin empezar'];
+ if(i.left<0)return['late','Atrasada '+(-i.left)+(i.left===-1?' día':' días')];
+ if(i.left===0)return['late','Toca hoy'];
+ if(i.left===1)return t.days===1?['ok','Hecho hoy']:['warn','Mañana'];
+ return['ok','En '+i.left+' días'];
+}
+function render(){
+ const t0=today(),pend=[];
+ $('list').innerHTML=TASKS.map(t=>{
+  const i=info(t),[cls,txt]=status(i,t);
+  if(i.none||i.left<=0)pend.push(t.name.toLowerCase());
+  const didToday=i.rec&&i.rec.last===t0;
+  const what=t.water?'Rellenar las 2 fuentes · cada '+String(waterDays()).replace('.',',')+' días ('+SEASONS[curSeason()].n+')':t.what;
+  const hist=(i.rec&&Array.isArray(i.rec.hist)?i.rec.hist:[]).filter(okDate).slice(1,4).map(fmt).join(' · ');
+  const by=i.rec&&i.rec.by?' <span class="by">('+esc(i.rec.by)+')</span>':'';
+  return `<article class="task" data-id="${t.id}">
+   <div class="top"><div class="ico">${ICONS[t.id]}</div>
+    <div class="tt"><h2>${t.name}</h2><p>${esc(what)}</p></div>
+    <div class="st ${cls}">${txt}</div></div>
+   <div class="bar"><i class="${cls}" style="width:${i.none?0:i.pct}%"></i></div>
+   <div class="meta">${i.none?'<span>Marca la última vez que la hiciste para empezar.</span>':`<span>Última: <b>${fmt(i.rec.last)}</b>${by}</span><span>Próxima: <b>${fmt(i.next)}</b></span>`}</div>
+   ${hist?`<p class="hist">Antes: ${hist}</p>`:''}
+   <div class="acts">
+    <button class="go${didToday?' did':''}" data-a="done">${didToday?'✓ Hecho hoy':'Hecho hoy'}</button>
+    <button class="sec" data-a="edit">Otra fecha</button>
+   </div>
+   <div class="edit"><input type="date" max="${t0}" value="${i.rec?i.rec.last:t0}" aria-label="Fecha en que lo hiciste"><button class="sec" data-a="save">Guardar</button></div>
+  </article>`}).join('');
+ $('sum').textContent=pend.length?'Pendiente hoy: '+pend.join(', '):'Todo al día. ¡Mango está feliz!';
+ const loved=S.love.date===t0;
+ $('love').classList.toggle('done',loved);
+ $('lovetxt').textContent=loved?'Cariño de hoy: '+S.love.n+(S.love.n===1?' caricia':' caricias'):'Cariño de hoy: pendiente';
+ $('hint').textContent=loved?'Ronroneando ('+S.love.n+')':'Tócala para darle cariño';
+ $('seasontxt').textContent='Las fuentes tocan cada 2 semanas en invierno, cada semana y media en entretiempo y cada semana en verano. En automático ahora es '+SEASONS[autoSeason()].n+'.';
+ for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.s===S.season));
+ $('whoami').textContent=U.name?'Estás como '+U.name+'.':'';
+}
+
+/* ---- Google Drive (Apps Script) ---- */
+function sync(state,txt){$('dot').className='sync '+state;$('note').textContent=txt}
+async function call(params){
+ const q=new URLSearchParams(Object.assign({k:KEY},params));
+ const r=await fetch(API+'?'+q.toString(),{redirect:'follow'});
+ const j=await r.json();
+ if(!j.ok)throw new Error(j.error||'error');
+ return j;
+}
+function apply(data){
+ for(const[k,v]of Object.entries(data||{})){
+  if(pending.has(k))continue;
+  if(k==='ajustes')S.season=v&&v.season||'auto';
+  else if(k==='carino')S.love={date:v&&v.date||'',n:v&&v.n||0};
+  else if(TASKS.some(t=>t.id===k))S.tasks[k]={last:v&&v.last||'',hist:v&&Array.isArray(v.hist)?v.hist:[],by:v&&v.by||''};
+ }
+}
+let loading=false;
+async function load(){
+ if(!API){sync('err','Sin conectar a Google Drive: falta la dirección en config.js. Se guarda solo en este móvil.');return}
+ if(!U.name||loading)return;
+ loading=true;sync('busy','Actualizando…');
+ try{const j=await call({op:'get'});apply(j.data);saveLocal();render();sync('ok','Guardado en Google Drive · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}))}
+ catch(e){
+  if(e.message==='clave')sync('err','La clave de config.js no coincide con la del script de Google.');
+  else sync('err','Sin conexión. Se guarda en el móvil y se enviará después.');
+ }
+ finally{loading=false}
+}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+async function flush(){
+ if(!API||!U.name)return;
+ for(const[k,v]of [...pending]){
+  try{await call({op:'set',clave:k,valor:JSON.stringify(v),quien:U.name,tarea:v&&v._log||''});if(pending.get(k)===v)pending.delete(k);sync('ok','Guardado en Google Drive')}
+  catch(e){sync('err',e.message==='clave'?'La clave de config.js no coincide con la del script de Google.':'Sin conexión. Se enviará cuando vuelva.');return}
+ }
+}
+function put(key,val){saveLocal();pending.set(key,val);try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}flush().then(()=>{try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}})}
+try{const p=JSON.parse(localStorage.getItem(LS+'-pend')||'[]');for(const[k,v]of p)pending.set(k,v)}catch(e){}
+
+/* ---- acciones ---- */
+function toast(t,fn){
+ undoFn=fn;$('toasttxt').textContent=t;$('undo').style.display=fn?'':'none';
+ $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),5000);
+}
+function setLast(id,date){
+ const prev=S.tasks[id]?JSON.parse(JSON.stringify(S.tasks[id])):{last:'',hist:[],by:''};
+ const hist=(prev.hist||[]).filter(d=>okDate(d)&&d!==date);
+ hist.push(date);hist.sort().reverse();
+ const rec={last:hist[0],hist:hist.slice(0,12),by:U.name};
+ S.tasks[id]=rec;put(id,Object.assign({_log:date},rec));render();
+ const t=TASKS.find(x=>x.id===id);
+ toast(t.name+' apuntada',()=>{S.tasks[id]=prev;put(id,Object.assign({_log:'deshecho'},prev));render()});
+}
+$('list').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ const card=b.closest('.task'),id=card.dataset.id;
+ if(b.dataset.a==='done')setLast(id,today());
+ else if(b.dataset.a==='edit')card.querySelector('.edit').classList.toggle('on');
+ else if(b.dataset.a==='save'){const v=card.querySelector('input').value;if(okDate(v)&&v<=today())setLast(id,v)}
+});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.season=b.dataset.s;put('ajustes',{season:S.season});render()});
+$('undo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')});
+const pet=$('pet');let purrT=0,loveT=0;
+pet.addEventListener('click',e=>{
+ const t0=today();
+ S.love=S.love.date===t0?{date:t0,n:S.love.n+1}:{date:t0,n:1};
+ saveLocal();clearTimeout(loveT);loveT=setTimeout(()=>put('carino',S.love),1500);
+ pet.classList.remove('purr');void pet.offsetWidth;pet.classList.add('purr');
+ clearTimeout(purrT);purrT=setTimeout(()=>pet.classList.remove('purr'),1600);
+ const r=pet.getBoundingClientRect();
+ for(let k=0;k<3;k++){const h=document.createElement('span');h.className='heart';h.textContent='♥';
+  h.style.left=((e.clientX?e.clientX-r.left:r.width/2)+(k-1)*14)+'px';h.style.top=(e.clientY?e.clientY-r.top:r.height/3)+'px';
+  h.style.setProperty('--dx',((k-1)*30)+'px');h.style.animationDelay=(k*.12)+'s';pet.appendChild(h);setTimeout(()=>h.remove(),1800)}
+ render();
+});
+
+/* ---- configuración ---- */
+function openSetup(msg){
+ $('fname').value=U.name;$('ferr').textContent=msg||'';
+ if(!$('setup').open)$('setup').showModal();
+}
+$('cfgbtn').addEventListener('click',()=>openSetup(''));
+$('setupf').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('fname').value.trim();
+ if(!name)return;
+ const old=U;U={name,key:''};
+ if(API){
+  $('fsave').disabled=true;$('ferr').textContent='Comprobando…';
+  try{const j=await call({op:'get'});apply(j.data)}
+  catch(err){$('fsave').disabled=false;$('ferr').textContent=err.message==='clave'?'La clave de config.js no coincide con la del script de Google.':'No se puede conectar. Revisa la conexión.';U=old;return}
+  $('fsave').disabled=false;
+ }
+ try{localStorage.setItem(LSU,JSON.stringify(U))}catch(err){}
+ $('setup').close();saveLocal();render();flush();load();
+});
+
+render();
+if(!U.name)openSetup('');else{flush();load()}
+setInterval(()=>{render();if(!document.hidden){flush();load()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();flush();load()}});
+window.addEventListener('online',()=>{flush();load()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
