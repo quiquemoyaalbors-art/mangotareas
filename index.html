@@ -196,7 +196,8 @@ const TASKS=[
 ];
 const API=(window.MANGO_CONFIG&&window.MANGO_CONFIG.url||'').trim();
 const KEY=String(window.MANGO_CONFIG&&window.MANGO_CONFIG.clave||'').trim();
-const LS='mango-app-v1',LSU='mango-app-user';
+const LS='mango-app-v2',LSU='mango-app-user-v2';
+try{['mango-app-v1','mango-app-v1-pend','mango-app-user'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 let S={tasks:{},season:'auto',love:{date:'',n:0}};
 let U={name:'',key:''};
 try{const r=localStorage.getItem(LS);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -274,7 +275,14 @@ async function call(params){
  if(!j.ok)throw new Error(j.error||'error');
  return j;
 }
-function apply(data){
+function apply(raw){
+ /* Solo vale lo guardado por esta versión (v:2); lo antiguo se ignora */
+ const data={};for(const[k,v]of Object.entries(raw||{}))if(v&&v.v===2)data[k]=v;
+ /* La hoja de Google manda: lo que no está en ella se borra del móvil */
+ const keep={};for(const k of pending.keys())keep[k]=true;
+ for(const t of TASKS)if(!keep[t.id]&&!(data&&t.id in data))delete S.tasks[t.id];
+ if(!keep.ajustes&&!(data&&'ajustes' in data))S.season='auto';
+ if(!keep.carino&&!(data&&'carino' in data))S.love={date:'',n:0};
  for(const[k,v]of Object.entries(data||{})){
   if(pending.has(k))continue;
   if(k==='ajustes')S.season=v&&v.season||'auto';
@@ -302,7 +310,7 @@ async function flush(){
   catch(e){sync('err',e.message==='clave'?'La clave de config.js no coincide con la del script de Google.':'Sin conexión. Se enviará cuando vuelva.');return}
  }
 }
-function put(key,val){saveLocal();pending.set(key,val);try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}flush().then(()=>{try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}})}
+function put(key,val){val=Object.assign({v:2},val);saveLocal();pending.set(key,val);try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}flush().then(()=>{try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}})}
 try{const p=JSON.parse(localStorage.getItem(LS+'-pend')||'[]');for(const[k,v]of p)pending.set(k,v)}catch(e){}
 
 /* ---- acciones ---- */
