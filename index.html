@@ -272,8 +272,8 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-/* El día de la casa empieza a las 8:00: lo que se hace de madrugada cuenta para el día anterior */
-const DAY_START=8;
+/* Hora a la que empieza el día (0 = medianoche) */
+const DAY_START=0;
 const today=()=>{const d=new Date();d.setHours(d.getHours()-DAY_START);return iso(d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+Math.round(n));return iso(d)};
 const addMonths=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
@@ -308,7 +308,7 @@ let calM=(()=>{const d=parse(today());return{y:d.getFullYear(),m:d.getMonth()}})
 function events(){
  const ev={},add=(d,o)=>{(ev[d]=ev[d]||[]).push(o)};
  for(const t of TASKS){const rec=S.tasks[t.id];if(!rec||!okDate(rec.last))continue;
-  for(const d of rec.hist||[])if(okDate(d))add(d,{t,done:true,by:rec.byd&&rec.byd[d]||''});
+  for(const d of rec.hist||[])if(okDate(d))add(d,{t,done:true,by:rec.byd&&rec.byd[d]||'',hm:rec.hm&&rec.hm[d]||''});
   const i=info(t);if(i.next&&i.next>=today())add(i.next,{t,done:false});
  }
  return ev;
@@ -327,8 +327,8 @@ function renderCal(){
   h+=`<button class="day${ds===t0?' today':''}" data-d="${ds}" aria-pressed="${ds===calSel}" aria-label="${d}${list.length?', '+list.length+' cosas':''}"><span>${d}</span><span class="dots">${dots}</span></button>`;
  }
  $('cgrid').innerHTML=h;
- const sel=ev[calSel]||[],dt=parse(calSel).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
- $('cdetail').innerHTML=`<b>${dt.charAt(0).toUpperCase()+dt.slice(1)}</b>`+(sel.length?'<ul>'+sel.map(e=>`<li><i class="${e.done?'':'ring'}" style="${e.done?'background':'border-color'}:${COL[e.t.id]}"></i>${e.t.name} · ${e.done?(e.by?'hecho por '+esc(e.by):'hecho'):(calSel===t0?'toca hoy':'toca este día')}</li>`).join('')+'</ul>':'<p>Nada apuntado este día.</p>');
+ const sel=(ev[calSel]||[]).slice().sort((x,y)=>(y.done-x.done)||String(x.hm||'99').localeCompare(String(y.hm||'99'))),dt=parse(calSel).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+ $('cdetail').innerHTML=`<b>${dt.charAt(0).toUpperCase()+dt.slice(1)}</b>`+(sel.length?'<ul>'+sel.map(e=>`<li><i class="${e.done?'':'ring'}" style="${e.done?'background':'border-color'}:${COL[e.t.id]}"></i>${e.t.name} · ${e.done?(e.hm?'<b>'+e.hm+'</b> · ':'')+(e.by?esc(e.by):'hecho'):(calSel===t0?'toca hoy':'toca este día')}</li>`).join('')+'</ul>':'<p>Nada apuntado este día.</p>');
 }
 $('cprev').addEventListener('click',()=>{calM.m--;if(calM.m<0){calM.m=11;calM.y--}renderCal()});
 $('cnext').addEventListener('click',()=>{calM.m++;if(calM.m>11){calM.m=0;calM.y++}renderCal()});
@@ -348,13 +348,13 @@ function render(){
     <div class="tt"><h2>${t.name}</h2><p>${esc(what)}</p></div>
     <div class="st ${cls}">${txt}</div></div>
    <div class="bar"><i class="${cls}" style="width:${i.none?0:i.pct}%"></i></div>
-   <div class="meta">${i.none?'<span>Marca la última vez que la hiciste para empezar.</span>':`<span>Última: <b>${fmt(i.rec.last)}</b>${by}</span><span>Próxima: <b>${fmt(i.next)}</b></span>`}</div>
+   <div class="meta">${i.none?'<span>Marca la última vez que la hiciste para empezar.</span>':`<span>Última: <b>${fmt(i.rec.last)}${i.rec.hm&&i.rec.hm[i.rec.last]?', '+i.rec.hm[i.rec.last]:''}</b>${by}</span><span>Próxima: <b>${fmt(i.next)}</b></span>`}</div>
    ${hist?`<p class="hist">Antes: ${hist}</p>`:''}
    <div class="acts">
     <button class="go${didToday?' did':''}" data-a="done">${didToday?'✓ Hecho hoy':'Hecho hoy'}</button>
     <button class="sec" data-a="edit">Otra fecha</button>
    </div>
-   <div class="edit"><input type="date" max="${t0}" value="${i.rec?i.rec.last:t0}" aria-label="Fecha en que lo hiciste"><button class="sec" data-a="save">Guardar</button></div>
+   <div class="edit"><input type="date" max="${t0}" value="${t0}" aria-label="Día en que lo hiciste"><input type="time" value="${nowHM()}" aria-label="Hora a la que lo hiciste"><button class="sec" data-a="save">Guardar</button></div>
   </article>`}).join('');
  const hoy=parse(t0).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
  $('today').textContent='Hoy, '+hoy;
@@ -382,30 +382,44 @@ async function call(params){
    (días desde 2020) + 1 letra para quién lo hizo, con la lista de nombres en "n". */
 const DAY0='2020-01-01',KEEP_DAYS=366;
 const dnum=d=>diff(DAY0,d),dstr=n=>addDays(DAY0,n);
+const okHM=x=>typeof x==='string'&&/^\d{2}:\d{2}$/.test(x);
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 function norm(r){
- r=r||{};let hist=[],byd={};
- if(typeof r.d==='string'){
-  const names=Array.isArray(r.n)?r.n:[];
+ r=r||{};let hist=[],byd={},hm={};
+ const names=Array.isArray(r.n)?r.n:[];
+ if(typeof r.e==='string'){
+  /* cada apunte: 3 letras día + 1 quién + 3 hora (minutos del día; zzz = sin hora) */
+  for(let i=0;i+7<=r.e.length;i+=7){
+   const n=parseInt(r.e.slice(i,i+3),36),w=parseInt(r.e[i+3],36),m=r.e.slice(i+4,i+7);
+   if(!isFinite(n))continue;const d=dstr(n);hist.push(d);
+   if(typeof names[w]==='string'&&names[w])byd[d]=names[w];
+   if(m!=='zzz'){const x=parseInt(m,36);if(x>=0&&x<1440)hm[d]=pad(Math.floor(x/60))+':'+pad(x%60)}
+  }
+ }else if(typeof r.d==='string'){
   for(let i=0;i+4<=r.d.length;i+=4){
    const n=parseInt(r.d.slice(i,i+3),36),w=parseInt(r.d[i+3],36);
    if(!isFinite(n))continue;const d=dstr(n);hist.push(d);if(typeof names[w]==='string'&&names[w])byd[d]=names[w];
   }
  }else{
   hist=(Array.isArray(r.hist)?r.hist:[]).filter(okDate);
-  const src=r.byd&&typeof r.byd==='object'?r.byd:{};
-  for(const d of hist)if(typeof src[d]==='string')byd[d]=src[d];
+  const src=r.byd&&typeof r.byd==='object'?r.byd:{},hs=r.hm&&typeof r.hm==='object'?r.hm:{};
+  for(const d of hist){if(typeof src[d]==='string')byd[d]=src[d];if(okHM(hs[d]))hm[d]=hs[d]}
   if(okDate(r.last)&&!hist.includes(r.last))hist.push(r.last);
   if(r.by&&okDate(r.last)&&!byd[r.last])byd[r.last]=String(r.by);
  }
  hist=[...new Set(hist)].sort().reverse();
  const last=hist[0]||'';
- return{last,hist,by:last&&byd[last]||'',byd};
+ return{last,hist,by:last&&byd[last]||'',byd,hm};
 }
 function pack(r){
  const n=[''],idx=w=>{let i=n.indexOf(w);if(i<0){n.push(w);i=n.length-1}return i};
- let d='';
- for(const day of (r&&r.hist)||[]){const x=dnum(day);if(x<0)continue;d+=x.toString(36).padStart(3,'0')+idx((r.byd&&r.byd[day]||'').slice(0,20)).toString(36)}
- return{d,n};
+ let e='';
+ for(const day of (r&&r.hist)||[]){
+  const x=dnum(day);if(x<0)continue;
+  const t=r.hm&&r.hm[day],m=okHM(t)?(+t.slice(0,2))*60+(+t.slice(3)):-1;
+  e+=x.toString(36).padStart(3,'0')+idx((r.byd&&r.byd[day]||'').slice(0,20)).toString(36)+(m<0?'zzz':m.toString(36).padStart(3,'0'));
+ }
+ return{e,n};
 }
 function apply(raw){
  /* Solo vale lo guardado por esta versión (v:2); lo antiguo se ignora */
@@ -442,16 +456,17 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
    aplican sobre lo que ya hay en la hoja, para no pisar lo que apuntó otro móvil. */
 function applyOps(base,ops){
  const r=base?norm(base):EMPTY();
- let hist=r.hist.slice();const byd=Object.assign({},r.byd);
+ let hist=r.hist.slice();const byd=Object.assign({},r.byd),hm=Object.assign({},r.hm);
  for(const o of ops||[]){
-  if(o.add){hist=hist.filter(d=>d!==o.add);hist.push(o.add);byd[o.add]=o.by||''}
-  if(o.del){hist=hist.filter(d=>d!==o.del);delete byd[o.del]}
+  if(o.add){hist=hist.filter(d=>d!==o.add);hist.push(o.add);byd[o.add]=o.by||'';if(okHM(o.hm))hm[o.add]=o.hm;else delete hm[o.add]}
+  if(o.del){hist=hist.filter(d=>d!==o.del);delete byd[o.del];delete hm[o.del]}
  }
  const cut=addDays(today(),-KEEP_DAYS);
  hist.sort().reverse();hist=hist.filter(d=>d>=cut).slice(0,400);
  for(const d of Object.keys(byd))if(!hist.includes(d))delete byd[d];
+ for(const d of Object.keys(hm))if(!hist.includes(d))delete hm[d];
  const last=hist[0]||'';
- return{last,hist,by:last&&byd[last]||'',byd};
+ return{last,hist,by:last&&byd[last]||'',byd,hm};
 }
 function setRec(t,r){if(r&&okDate(r.last))S.tasks[t.id]=r;else delete S.tasks[t.id]}
 async function flush(){
@@ -497,26 +512,27 @@ function toast(t,fn){
  undoFn=fn;$('toasttxt').textContent=t;$('undo').style.display=fn?'':'none';
  $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),5000);
 }
-const EMPTY=()=>({last:'',hist:[],by:'',byd:{}});
+const EMPTY=()=>({last:'',hist:[],by:'',byd:{},hm:{}});
 function save(t,log,op){
  put(t.store||t.id,{_log:(t.sub?t.sub+': ':'')+log,_ops:{[t.sub||'self']:[op]}});
 }
-function setLast(id,date){
+function setLast(id,date,hm){
  const t=TASKS.find(x=>x.id===id);
  const prev=S.tasks[id]?JSON.parse(JSON.stringify(S.tasks[id])):EMPTY();
- const had=prev.hist&&prev.hist.includes(date),hadBy=prev.byd&&prev.byd[date]||'';
- setRec(t,applyOps(prev,[{add:date,by:U.name}]));save(t,date,{add:date,by:U.name});render();
+ const had=prev.hist&&prev.hist.includes(date),hadBy=prev.byd&&prev.byd[date]||'',hadHm=prev.hm&&prev.hm[date]||'';
+ const op0={add:date,by:U.name,hm:okHM(hm)?hm:''};
+ setRec(t,applyOps(prev,[op0]));save(t,date+(op0.hm?' '+op0.hm:''),op0);render();
  toast(t.name+' apuntada',()=>{
-  const op=had?{add:date,by:hadBy}:{del:date};
+  const op=had?{add:date,by:hadBy,hm:hadHm}:{del:date};
   setRec(t,applyOps(S.tasks[id],[op]));save(t,'deshecho',op);render();
  });
 }
 $('list').addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const card=b.closest('.task'),id=card.dataset.id;
- if(b.dataset.a==='done')setLast(id,today());
+ if(b.dataset.a==='done')setLast(id,today(),nowHM());
  else if(b.dataset.a==='edit')card.querySelector('.edit').classList.toggle('on');
- else if(b.dataset.a==='save'){const v=card.querySelector('input').value;if(okDate(v)&&v<=today())setLast(id,v)}
+ else if(b.dataset.a==='save'){const v=card.querySelector('input[type=date]').value,h=card.querySelector('input[type=time]').value;if(okDate(v)&&v<=today())setLast(id,v,h)}
 });
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.season=b.dataset.s;put('ajustes',{season:S.season});render()});
 $('undo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')});
@@ -579,7 +595,7 @@ window.addEventListener('hashchange',route);route();
 
 render();
 if(!U.name)openSetup('');else{flush();load()}
-/* ---- cambio de día: a las 8:00 se renueva la pantalla de Tareas ---- */
+/* ---- cambio de día: a las 00:00 se renueva la pantalla de Tareas ---- */
 let shownDay=today();
 function dayCheck(){
  const t0=today();if(t0===shownDay)return;
