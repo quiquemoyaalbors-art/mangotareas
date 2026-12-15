@@ -615,7 +615,15 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayCheck(
 window.addEventListener('pageshow',()=>{dayCheck();render()});
 window.addEventListener('focus',()=>{dayCheck();render()});
 window.addEventListener('online',()=>{flush();load()});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+ let reloaded=false;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+ }).catch(()=>{});
+ /* cuando llega una versión nueva de la app, se recarga sola una vez */
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+}
 }
 </script>
 </body>
