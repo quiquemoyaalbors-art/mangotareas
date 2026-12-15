@@ -118,8 +118,8 @@ i.ring{background:transparent;border:2px solid var(--soft)}
 .season{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
 .season h3{font-size:19px;margin-bottom:4px}
 .season p{margin:0 0 10px;color:var(--soft);font-size:14px}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.seg button{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:12px;font-weight:700;font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{min-height:44px;width:100%;padding:0 6px;border:1px solid var(--line);background:transparent;border-radius:12px;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#2b1a10}
 .note{font-size:13px;color:var(--soft);text-align:center;margin-top:18px}
 .toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-weight:700;transition:transform .25s;z-index:9;max-width:calc(100% - 32px)}
@@ -196,7 +196,6 @@ dialog .row button{flex:1}
   <div class="seg" id="seg">
    <button data-s="auto">Auto</button>
    <button data-s="invierno">Invierno</button>
-   <button data-s="medio">Entretiempo</button>
    <button data-s="verano">Verano</button>
   </div>
  </section>
@@ -250,7 +249,7 @@ comida:'<svg viewBox="0 0 32 32"><path d="M3 16h26l-3 10H6z" fill="#d63a3f" stro
 agua:'<svg viewBox="0 0 32 32"><path d="M16 3c5 7 9 12 9 17a9 9 0 0 1-18 0c0-5 4-10 9-17z" fill="#4fa3e0" stroke="#2b1a10" stroke-width="2"/><path d="M12 21a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
 arenero:'<svg viewBox="0 0 32 32"><path d="M3 14h26l-2 13H5z" fill="#8f7aa8" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><path d="M6 14c3-3 6-3 9 0 3-3 7-3 11 0" fill="#e9cf9b" stroke="#2b1a10" stroke-width="2"/></svg>'
 };
-const SEASONS={invierno:{d:14,n:'invierno'},medio:{d:10.5,n:'entretiempo'},verano:{d:7,n:'verano'}};
+const SEASONS={invierno:{d:14,n:'invierno'},verano:{d:7,n:'verano'}};
 const TASKS=[
  {id:'pipeta',name:'Pipeta',what:'Desparasitante, cada 4 meses',months:4},
  {id:'comida',name:'Comida',what:'Cambiarla cada día',days:1},
@@ -265,6 +264,7 @@ try{['mango-app-v1','mango-app-v1-pend','mango-app-user'].forEach(k=>localStorag
 let S={tasks:{},season:'auto',love:{date:'',n:0}};
 let U={name:'',key:''};
 try{const r=localStorage.getItem(LS);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(S.season!=='auto'&&S.season!=='invierno'&&S.season!=='verano')S.season='auto';
 try{const r=localStorage.getItem(LSU);if(r)U=Object.assign(U,JSON.parse(r))}catch(e){}
 const pending=new Map();let undoFn=null,toastT=0;
 const $=id=>document.getElementById(id);
@@ -279,8 +279,9 @@ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+Math.round(n));retu
 const addMonths=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
 const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const fmt=s=>parse(s).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
-const autoSeason=()=>{const m=new Date().getMonth();return m===11||m<=1?'invierno':(m>=5&&m<=7?'verano':'medio')};
-const curSeason=()=>S.season==='auto'?autoSeason():S.season;
+/* Automático: verano de junio a septiembre, invierno el resto del año */
+const autoSeason=()=>{const m=new Date().getMonth();return m>=5&&m<=8?'verano':'invierno'};
+const curSeason=()=>SEASONS[S.season]?S.season:autoSeason();
 const waterDays=()=>SEASONS[curSeason()].d;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -363,7 +364,7 @@ function render(){
  $('love').classList.toggle('done',loved);
  $('lovetxt').textContent=loved?'Cariño de hoy: '+S.love.n+(S.love.n===1?' caricia':' caricias'):'Cariño de hoy: pendiente';
  $('hint').textContent=loved?'Ronroneando ('+S.love.n+')':'Tócala para darle cariño';
- $('seasontxt').textContent='Las fuentes tocan cada 2 semanas en invierno, cada semana y media en entretiempo y cada semana en verano. En automático ahora es '+SEASONS[autoSeason()].n+'.';
+ $('seasontxt').textContent='Las fuentes tocan cada 2 semanas en invierno y cada semana en verano. En automático es verano de junio a septiembre; ahora es '+SEASONS[autoSeason()].n+'.';
  for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.s===S.season));
  renderCal();
  $('whoami').textContent=U.name?'Estás como '+U.name+'.':'';
@@ -435,7 +436,7 @@ function apply(raw){
  if(!keep.carino&&!(data&&'carino' in data))S.love={date:'',n:0};
  for(const[k,v]of Object.entries(data||{})){
   if(pending.has(k))continue;
-  if(k==='ajustes')S.season=v&&v.season||'auto';
+  if(k==='ajustes')S.season=v&&SEASONS[v.season]?v.season:'auto';
   else if(k==='carino')S.love={date:v&&v.date||'',n:v&&v.n||0};
  }
 }
