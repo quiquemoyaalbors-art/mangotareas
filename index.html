@@ -190,9 +190,13 @@ main{padding-top:12px!important}
 .more .meta{font-size:13.5px}
 .more .edit{margin-top:8px}
 .more .lbl{font-size:13.5px;font-weight:700;color:var(--soft);width:100%}
-.task .more .edit.on{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px}
-.more .lbl{grid-column:1/-1}
-.more .edit input{min-width:0;width:100%;padding:0 8px}
+.task .more .edit.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.more .lbl{grid-column:1/-1;margin-bottom:-2px}
+.more .edit input{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;min-width:0;width:100%;height:48px;min-height:48px;margin:0;padding:0 12px;font-size:16px;line-height:46px;text-align:start}
+.more .edit input::-webkit-date-and-time-value{text-align:start;margin:0}
+.more .edit input::-webkit-datetime-edit{padding:0}
+.more .edit .sec{grid-column:1/-1;width:100%;min-height:46px}
+@media(max-width:360px){.task .more .edit.on{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
 .who{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -319,7 +323,7 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
  </section>
  <section class="gcal" id="gcal" hidden>
   <h3>Avisos en el móvil</h3>
-  <p>Añade de una vez el calendario de Mango a tu Google Calendar: se irá llenando solo y te avisará el día que toca la pipeta, las fuentes, los filtros y el arenero.</p>
+  <p id="gcaltxt">Añade de una vez el calendario de Mango a tu Google Calendar: se irá llenando solo y te avisará el día que toca la pipeta, las fuentes, los filtros y el arenero.</p>
   <a class="go" id="gcallink" href="#" target="_blank" rel="noopener">Añadir el calendario completo</a>
  </section>
 </main>
@@ -528,6 +532,9 @@ function render(){
  $('hint').textContent=loved?'Ronroneando ('+S.love.n+')':'Tócala para darle cariño';
  for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.s===S.season));
  renderCal();
+ {const ex=S.extra.filter(x=>x.u!=='once'&&!(x.u==='d'&&x.n===1)).map(x=>x.name.trim().toLowerCase());
+  const lst=['la pipeta','las fuentes','los filtros','el arenero'].concat(ex);
+  $('gcaltxt').textContent='Añade de una vez el calendario de Mango a tu Google Calendar: se irá llenando solo y te avisará el día que toca '+lst.slice(0,-1).join(', ')+' y '+lst[lst.length-1]+'.'}
  $('whoami').textContent=U.name?'Estás como '+U.name+'.':'';
 }
 
