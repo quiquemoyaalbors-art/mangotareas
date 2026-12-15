@@ -1,5 +1,4 @@
-// Dirección del script de Google y su clave (la misma que pusiste en el script).
 window.MANGO_CONFIG = {
-  url: "https://script.google.com/macros/s/AKfycbySjDgBk3CDgFU7bghGM006amR-vM0SUH6hfWPInLTT2f2Ie0V9KFj5cs64M8M7lnJ_/exec",
+  url: "https://script.google.com/macros/s/AKfycbzsP8_KoEhtbqUP3eG_bQN9ot5x-i0U4n7emHaaj5qR6Vd5WROtl4DL5fCYC81eKQWz/exec",
   clave: "MANGO"
 };
