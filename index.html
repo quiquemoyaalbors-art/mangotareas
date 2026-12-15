@@ -387,6 +387,7 @@ x_pastilla:'<svg viewBox="0 0 32 32"><g transform="rotate(-40 16 16)"><rect x="4
 x_vet:'<svg viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="18" rx="3.5" fill="#fff" stroke="#2b1a10" stroke-width="2"/><path d="M12 9V6.5A1.5 1.5 0 0 1 13.5 5h5A1.5 1.5 0 0 1 20 6.5V9" fill="none" stroke="#2b1a10" stroke-width="2"/><path d="M14 13h4v3h3v4h-3v3h-4v-3h-3v-4h3z" fill="#e2585d" stroke="#2b1a10" stroke-width="1.4" stroke-linejoin="round"/></svg>',
 x_otro:'<svg viewBox="0 0 32 32"><ellipse cx="16" cy="21" rx="7" ry="6" fill="#8c8578" stroke="#2b1a10" stroke-width="2"/><circle cx="7.5" cy="13" r="3" fill="#8c8578" stroke="#2b1a10" stroke-width="1.8"/><circle cx="12.5" cy="8" r="3" fill="#8c8578" stroke="#2b1a10" stroke-width="1.8"/><circle cx="19.5" cy="8" r="3" fill="#8c8578" stroke="#2b1a10" stroke-width="1.8"/><circle cx="24.5" cy="13" r="3" fill="#8c8578" stroke="#2b1a10" stroke-width="1.8"/></svg>',
 pipeta:'<svg viewBox="0 0 32 32"><g transform="rotate(-45 16 16)"><path d="M0.5 16h6" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="14.2" width="3.2" height="3.6" rx=".6" fill="#b9c2cc" stroke="#2b1a10" stroke-width="1.4"/><rect x="9" y="11" width="14" height="10" rx="1.8" fill="#eef7fc" stroke="#2b1a10" stroke-width="2"/><rect x="10.4" y="12.4" width="7.6" height="7.2" rx=".6" fill="#3fb36b"/><path d="M12.5 11v3.2M15.5 11v3.2M18.5 11v3.2" stroke="#2b1a10" stroke-width="1.3"/><path d="M23 8.5v15" stroke="#2b1a10" stroke-width="2.4" stroke-linecap="round"/><path d="M23 16h5" stroke="#2b1a10" stroke-width="2.2"/><path d="M28.5 12v8" stroke="#2b1a10" stroke-width="2.6" stroke-linecap="round"/></g></svg>',
+humeda:'<svg viewBox="0 0 32 32"><path d="M8 13.5c1.5-3 4-4 6-3 1.5-2.5 5-2.5 6.5 0 2.2-.6 4 .8 4 3" fill="#f4a3a8" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 12.2l2 1.6M16 10.6l1.2 2.4M20.5 11.4l-.6 2.2" stroke="#d9707a" stroke-width="1.4" stroke-linecap="round"/><path d="M3 16h26l-3 10H6z" fill="#4fa3e0" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><path d="M7 20h18" stroke="#fff" stroke-width="1.4" opacity=".6"/></svg>',
 comida:'<svg viewBox="0 0 32 32"><path d="M3 16h26l-3 10H6z" fill="#d63a3f" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><circle cx="11" cy="13" r="3" fill="#a5672a"/><circle cx="17" cy="12" r="3" fill="#c07a30"/><circle cx="22" cy="14" r="2.6" fill="#a5672a"/></svg>',
 agua:'<svg viewBox="0 0 32 32"><path d="M16 3c5 7 9 12 9 17a9 9 0 0 1-18 0c0-5 4-10 9-17z" fill="#4fa3e0" stroke="#2b1a10" stroke-width="2"/><path d="M12 21a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
 filtro:'<svg viewBox="0 0 32 32"><rect x="7" y="9" width="18" height="21" rx="3" fill="#4fa3e0" stroke="#2b1a10" stroke-width="2"/><rect x="10" y="12.5" width="12" height="14.5" rx="1.5" fill="#3a3f46"/><g fill="#9aa3ad"><circle cx="12.5" cy="15" r="1"/><circle cx="16" cy="15" r="1"/><circle cx="19.5" cy="15" r="1"/><circle cx="14.2" cy="18" r="1"/><circle cx="17.8" cy="18" r="1"/><circle cx="12.5" cy="21" r="1"/><circle cx="16" cy="21" r="1"/><circle cx="19.5" cy="21" r="1"/><circle cx="14.2" cy="24" r="1"/><circle cx="17.8" cy="24" r="1"/></g><path d="M16 .8c1.9 2.6 3.1 4.2 3.1 5.6a3.1 3.1 0 0 1-6.2 0c0-1.4 1.2-3 3.1-5.6z" fill="#4fa3e0" stroke="#2b1a10" stroke-width="1.5"/></svg>',
@@ -395,7 +396,8 @@ arenero:'<svg viewBox="0 0 32 32"><path d="M3 14h26l-2 13H5z" fill="#8f7aa8" str
 const SEASONS={invierno:{d:14,n:'invierno'},verano:{d:7,n:'verano'}};
 const BASE=[
  {id:'pipeta',name:'Pipeta',what:'Desparasitante, cada 4 meses',months:4},
- {id:'comida',name:'Comida',what:'Echarla cada 2 días',days:2,daily:true,multi:true},
+ {id:'comida',name:'Comida seca',what:'Pienso, cada 2 días',days:2,daily:true,multi:true},
+ {id:'humeda',name:'Comida húmeda',what:'Lata de atún, cada 3 días',days:3,daily:true,multi:true,store:'comida',sub:'humeda'},
  {id:'agua_salon',name:'Fuente del salón',water:true,icon:'agua',store:'agua',sub:'salon'},
  {id:'agua_gimnasio',name:'Fuente del gimnasio',water:true,icon:'agua',store:'agua',sub:'gimnasio'},
  {id:'filtro_salon',name:'Filtro fuente del salón',what:'Limpiar el filtro, cada mes',months:1,icon:'filtro',store:'agua',sub:'filtro_salon'},
@@ -457,7 +459,7 @@ function info(t){
  return{rec,next,left,pct:Math.max(4,Math.min(100,gone/total*100)),interval};
 }
 /* comida: el día siguiente a echarla toca revisar el cuenco */
-const bowlDue=(t,i)=>t.id==='comida'&&!i.none&&i.rec.last===addDays(today(),-1);
+const bowlDue=(t,i)=>(t.id==='comida'||t.id==='humeda')&&!i.none&&i.rec.last===addDays(today(),-1);
 function status(i,t){
  if(i.none)return['warn','Sin empezar'];
  if(t.once)return['ok','Hecha'];
@@ -468,9 +470,9 @@ function status(i,t){
  return['ok','En '+i.left+' días'];
 }
 /* ---- calendario ---- */
-const COL={pipeta:'#2f8a4c',comida:'#8a5a2e',agua_salon:'#0e918a',agua_gimnasio:'#1f3a8a',filtro_salon:'#7b4fa0',filtro_gimnasio:'#c99a06',arenero:'#6f6f6f'};
-const SHORT={pipeta:'Pipeta',comida:'Comida',agua_salon:'Fuente salón',agua_gimnasio:'Fuente gimnasio',filtro_salon:'Filtro salón',filtro_gimnasio:'Filtro gimnasio',arenero:'Arenero'};
-const TAG={pipeta:'Pip',comida:'Com',agua_salon:'Sal',agua_gimnasio:'Gim',filtro_salon:'FiS',filtro_gimnasio:'FiG',arenero:'Are'};
+const COL={pipeta:'#2f8a4c',comida:'#8a5a2e',humeda:'#d16ba5',agua_salon:'#0e918a',agua_gimnasio:'#1f3a8a',filtro_salon:'#7b4fa0',filtro_gimnasio:'#c99a06',arenero:'#6f6f6f'};
+const SHORT={pipeta:'Pipeta',comida:'Comida seca',humeda:'Comida húmeda',agua_salon:'Fuente salón',agua_gimnasio:'Fuente gimnasio',filtro_salon:'Filtro salón',filtro_gimnasio:'Filtro gimnasio',arenero:'Arenero'};
+const TAG={pipeta:'Pip',comida:'Sec',humeda:'Húm',agua_salon:'Sal',agua_gimnasio:'Gim',filtro_salon:'FiS',filtro_gimnasio:'FiG',arenero:'Are'};
 let calM=(()=>{const d=parse(today());return{y:d.getFullYear(),m:d.getMonth()}})(),calSel=today();
 function events(){
  const ev={},add=(d,o)=>{(ev[d]=ev[d]||[]).push(o)};
