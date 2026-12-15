@@ -94,6 +94,7 @@ header.mini h1{font-size:clamp(32px,8vw,44px)}
 .edit.on{display:flex}
 .edit input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .hist{font-size:13px;color:var(--soft);margin:10px 0 0}
+.bowl{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--warn) 14%,transparent);font-size:14px;font-weight:700}
 .gadd{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:12px;padding:0 12px;border:1px dashed var(--line);border-radius:14px;color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;text-align:center}
 .gadd svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .resetw{display:flex;justify-content:center;margin-top:18px}.resetw .sec{color:var(--late);border-color:var(--late)}
@@ -315,7 +316,7 @@ arenero:'<svg viewBox="0 0 32 32"><path d="M3 14h26l-2 13H5z" fill="#8f7aa8" str
 const SEASONS={invierno:{d:14,n:'invierno'},verano:{d:7,n:'verano'}};
 const TASKS=[
  {id:'pipeta',name:'Pipeta',what:'Desparasitante, cada 4 meses',months:4},
- {id:'comida',name:'Comida',what:'Cambiarla cada día',days:1},
+ {id:'comida',name:'Comida',what:'Echarla cada 2 días',days:2,daily:true},
  {id:'agua_salon',name:'Fuente del salón',water:true,icon:'agua',store:'agua',sub:'salon'},
  {id:'agua_gimnasio',name:'Fuente del gimnasio',water:true,icon:'agua',store:'agua',sub:'gimnasio'},
  {id:'filtro_salon',name:'Filtro fuente del salón',what:'Limpiar el filtro, cada mes',months:1,icon:'filtro',store:'agua',sub:'filtro_salon'},
@@ -359,10 +360,13 @@ function info(t){
  const total=diff(rec.last,next)||1,gone=diff(rec.last,today()),left=diff(today(),next);
  return{rec,next,left,pct:Math.max(4,Math.min(100,gone/total*100)),interval};
 }
+/* comida: el día siguiente a echarla toca revisar el cuenco */
+const bowlDue=(t,i)=>t.id==='comida'&&!i.none&&i.rec.last===addDays(today(),-1);
 function status(i,t){
  if(i.none)return['warn','Sin empezar'];
  if(i.left<0)return['late','Atrasada '+(-i.left)+(i.left===-1?' día':' días')];
  if(i.left===0)return['late','Toca hoy'];
+ if(t.daily&&i.rec.last===today())return['ok','Hecho hoy'];
  if(i.left===1)return t.days===1?['ok','Hecho hoy']:['warn','Mañana'];
  return['ok','En '+i.left+' días'];
 }
@@ -410,11 +414,12 @@ function gcalUrl(t,next){
 }
 
 function render(){
- const t0=today(),pend=[];
+ const t0=today(),pend=[];let bowl=false;
  $('list').innerHTML=TASKS.map(t=>{
   const i=info(t),[cls,txt]=status(i,t);
   /* pendiente hoy: lo diario que falta y lo que toca o va atrasado (lo que no se ha empezado no cuenta) */
-  if((t.days===1&&i.none)||(!i.none&&i.left<=0))pend.push(t.name.toLowerCase());
+  if(((t.days===1||t.daily)&&i.none)||(!i.none&&i.left<=0))pend.push(t.name.toLowerCase());
+  if(bowlDue(t,i))bowl=true;
   const didToday=i.rec&&i.rec.last===t0;
   const what=t.water?'Rellenar (2,5 L) · cada '+String(waterDays()).replace('.',',')+' días ('+SEASONS[curSeason()].n+')':t.what;
   const hist=(i.rec&&Array.isArray(i.rec.hist)?i.rec.hist:[]).filter(okDate).slice(1,4).map(fmt).join(' · ');
@@ -426,6 +431,7 @@ function render(){
    <div class="bar"><i class="${cls}" style="width:${i.none?0:i.pct}%"></i></div>
    <div class="meta">${i.none?'<span>Marca la última vez que la hiciste para empezar.</span>':`<span>Última: <b>${fmt(i.rec.last)}${i.rec.hm&&i.rec.hm[i.rec.last]?', '+i.rec.hm[i.rec.last]:''}</b>${by}</span><span>Próxima: <b>${fmt(i.next)}</b></span>`}</div>
    ${hist?`<p class="hist">Antes: ${hist}</p>`:''}
+   ${bowlDue(t,i)?'<p class="bowl">Recuerda revisar el cuenco por si se queda corto.</p>':''}
    ${GTITLE[t.id]?`<a class="gadd" href="${gcalUrl(t,i.none?t0:i.next)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>${i.none?'Añadir a Google Calendar':'Añadir la próxima a Google Calendar'}</a>`:''}
    <div class="acts">
     <button class="go${didToday?' did':''}" data-a="done">${didToday?'✓ Hecho hoy':'Hecho hoy'}</button>
@@ -436,7 +442,7 @@ function render(){
  const hoy=parse(t0).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
  $('today').textContent='Hoy, '+hoy;
  if(S.love.date!==t0)pend.push('cariño');
- $('sum').textContent=pend.length?'Pendiente hoy: '+pend.join(', '):'Todo hecho por hoy. ¡Mango está feliz!';
+ $('sum').textContent=(pend.length?'Pendiente hoy: '+pend.join(', ')+'.':'Todo hecho por hoy. ¡Mango está feliz!')+(bowl?' Recuerda revisar el cuenco.':'');
  const loved=S.love.date===t0;
  $('love').classList.toggle('done',loved);
  $('lovetxt').textContent=loved?'Cariño de hoy: '+S.love.n+(S.love.n===1?' caricia':' caricias'):'Cariño de hoy: pendiente';
