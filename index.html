@@ -336,8 +336,8 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-/* Hora a la que empieza el día (0 = medianoche) */
-const DAY_START=0;
+/* Hora a la que empieza el día (5 = de 5:00 a 5:00) */
+const DAY_START=5;
 const today=()=>{const d=new Date();d.setHours(d.getHours()-DAY_START);return iso(d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+Math.round(n));return iso(d)};
 const addMonths=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
@@ -681,7 +681,7 @@ window.addEventListener('hashchange',route);route();
 
 render();
 if(!U.name)openSetup('');else{flush();load()}
-/* ---- cambio de día: a las 00:00 se renueva la pantalla de Tareas ---- */
+/* ---- cambio de día: a las 5:00 se renueva la pantalla de Tareas ---- */
 let shownDay=today();
 function dayCheck(){
  const t0=today();if(t0===shownDay)return;
