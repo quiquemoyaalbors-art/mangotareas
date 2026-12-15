@@ -302,7 +302,7 @@ function status(i,t){
  return['ok','En '+i.left+' días'];
 }
 /* ---- calendario ---- */
-const COL={pipeta:'#3b82c4',comida:'#d63a3f',agua_salon:'#22a6c8',agua_gimnasio:'#156f8c',arenero:'#8f6bb3'};
+const COL={pipeta:'#2f8a4c',comida:'#8a5a2e',agua_salon:'#0e918a',agua_gimnasio:'#1f3a8a',arenero:'#6f6f6f'};
 const SHORT={pipeta:'Pipeta',comida:'Comida',agua_salon:'Fuente salón',agua_gimnasio:'Fuente gimnasio',arenero:'Arenero'};
 const TAG={pipeta:'Pip',comida:'Com',agua_salon:'Sal',agua_gimnasio:'Gim',arenero:'Are'};
 let calM=(()=>{const d=parse(today());return{y:d.getFullYear(),m:d.getMonth()}})(),calSel=today();
@@ -318,7 +318,7 @@ function renderCal(){
  const ev=events(),t0=today(),{y,m}=calM;
  const title=new Date(y,m,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});
  $('ctitle').textContent=title.charAt(0).toUpperCase()+title.slice(1);
- $('ckey').innerHTML=TASKS.map(t=>`<span><b class="tag" style="background:${COL[t.id]}">${TAG[t.id]}</b> ${SHORT[t.id]}</span>`).join('')+'<span><b class="tag nx">Pip</b> Toca ese día</span>';
+ $('ckey').innerHTML=TASKS.map(t=>`<span><b class="tag" style="background:${COL[t.id]}">${TAG[t.id]}</b> ${SHORT[t.id]}</span>`).join('')+'<span><b class="tag nx">Toca</b> Con borde: le toca ese día</span>';
  const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
  let h=['L','M','X','J','V','S','D'].map(d=>`<span class="dow">${d}</span>`).join('');
  for(let i=0;i<first;i++)h+='<span></span>';
