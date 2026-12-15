@@ -53,7 +53,17 @@ h1{font-size:clamp(34px,9vw,52px);color:#2b1a10}
 .heart{position:absolute;pointer-events:none;font-size:26px;color:var(--accent);animation:up 1.4s ease-out forwards}
 @keyframes up{from{opacity:1;transform:translate(-50%,0) scale(.6)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),-120px) scale(1.3)}}
 .hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#2b1a10;color:#fff3e2;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
-main{max-width:720px;margin:0 auto;padding:20px 16px max(40px,env(safe-area-inset-bottom))}
+main{max-width:720px;margin:0 auto;padding:20px 16px calc(96px + env(safe-area-inset-bottom))}
+.view[hidden]{display:none}
+header.mini{padding:max(22px,env(safe-area-inset-top)) 16px 20px}
+header.mini h1,header.mini .sum{max-width:688px;margin-inline:auto}
+header.mini h1{font-size:clamp(32px,8vw,44px)}
+#v-cal .cal{margin-top:0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-top:1px solid var(--line);padding:6px 8px max(8px,env(safe-area-inset-bottom))}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:14px;color:var(--soft);text-decoration:none;font-weight:800;font-size:13px;max-width:240px;width:100%;justify-self:center}
+.tabs svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--ink);background:var(--track)}
+.tabs a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .love{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:18px;font-weight:700}
 .love .dot{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none}
 .love.done .dot{background:var(--accent)}
@@ -109,7 +119,8 @@ i.ring{background:transparent;border:2px solid var(--soft)}
 .seg button{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:12px;font-weight:700;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#2b1a10}
 .note{font-size:13px;color:var(--soft);text-align:center;margin-top:18px}
-.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-weight:700;transition:transform .25s;z-index:9;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-weight:700;transition:transform .25s;z-index:9;max-width:calc(100% - 32px)}
+.toast:not(.on){visibility:hidden;pointer-events:none;opacity:0;transition:transform .25s,opacity .25s,visibility 0s .25s}
 .toast.on{transform:translate(-50%,0)}
 .toast button{white-space:nowrap;flex:none;min-height:40px;border:0;border-radius:12px;background:var(--band);color:#2b1a10;font-weight:800;padding:0 14px}
 @media(max-width:420px){.hwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sum{font-size:14px}}
@@ -134,6 +145,7 @@ dialog .row button{flex:1}
 </style>
 </head>
 <body>
+<div class="view" id="v-tareas">
 <header>
  <div class="hwrap">
   <div class="htxt">
@@ -174,12 +186,6 @@ dialog .row button{flex:1}
 <main>
  <div class="love" id="love"><span class="dot"></span><span id="lovetxt">Cariño de hoy: pendiente</span></div>
  <div class="list" id="list"></div>
- <section class="cal" id="cal">
-  <div class="calh"><button id="cprev" aria-label="Mes anterior">‹</button><h3 id="ctitle"></h3><button id="cnext" aria-label="Mes siguiente">›</button></div>
-  <div class="key" id="ckey"></div>
-  <div class="grid" id="cgrid"></div>
-  <div class="detail" id="cdetail" aria-live="polite"></div>
- </section>
  <section class="season">
   <h3>Temporada de las fuentes</h3>
   <p id="seasontxt"></p>
@@ -194,6 +200,22 @@ dialog .row button{flex:1}
  <div class="who"><span id="whoami"></span><button id="cfgbtn">Cambiar</button></div>
  <div class="resetw"><button class="sec" id="resetbtn">Restablecer datos</button></div>
 </main>
+</div>
+<div class="view" id="v-cal" hidden>
+<header class="mini"><h1>Calendario</h1><p class="sum">Lo hecho, en color. Lo que toca, con borde.</p></header>
+<main>
+ <section class="cal" id="cal">
+  <div class="calh"><button id="cprev" aria-label="Mes anterior">‹</button><h3 id="ctitle"></h3><button id="cnext" aria-label="Mes siguiente">›</button></div>
+  <div class="key" id="ckey"></div>
+  <div class="grid" id="cgrid"></div>
+  <div class="detail" id="cdetail" aria-live="polite"></div>
+ </section>
+</main>
+</div>
+<nav class="tabs" aria-label="Pantallas">
+ <a href="#tareas" id="t-tareas" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5l1.6 1.6L8.8 5M4 12.5l1.6 1.6 3.2-3.1M4 18.5l1.6 1.6 3.2-3.1M11.5 6.5H20M11.5 12.5H20M11.5 18.5H20"/></svg><span>Tareas</span></a>
+ <a href="#calendario" id="t-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.6"/></svg><span>Calendario</span></a>
+</nav>
 <div class="toast" id="toast" role="status"><span id="toasttxt"></span><button id="undo">Deshacer</button></div>
 
 <dialog id="setup">
@@ -348,12 +370,34 @@ async function call(params){
  if(!j.ok)throw new Error(j.error||'error');
  return j;
 }
+/* Historial: se guarda un año. Formato compacto en la hoja: cada fecha son 3 letras
+   (días desde 2020) + 1 letra para quién lo hizo, con la lista de nombres en "n". */
+const DAY0='2020-01-01',KEEP_DAYS=366;
+const dnum=d=>diff(DAY0,d),dstr=n=>addDays(DAY0,n);
 function norm(r){
- const hist=(Array.isArray(r.hist)?r.hist:[]).filter(okDate),byd={};
- const src=r.byd&&typeof r.byd==='object'?r.byd:{};
- for(const d of hist)if(typeof src[d]==='string')byd[d]=src[d];
- if(r.by&&okDate(r.last)&&!byd[r.last])byd[r.last]=String(r.by);
- return{last:r.last,hist,by:String(r.by||''),byd};
+ r=r||{};let hist=[],byd={};
+ if(typeof r.d==='string'){
+  const names=Array.isArray(r.n)?r.n:[];
+  for(let i=0;i+4<=r.d.length;i+=4){
+   const n=parseInt(r.d.slice(i,i+3),36),w=parseInt(r.d[i+3],36);
+   if(!isFinite(n))continue;const d=dstr(n);hist.push(d);if(typeof names[w]==='string'&&names[w])byd[d]=names[w];
+  }
+ }else{
+  hist=(Array.isArray(r.hist)?r.hist:[]).filter(okDate);
+  const src=r.byd&&typeof r.byd==='object'?r.byd:{};
+  for(const d of hist)if(typeof src[d]==='string')byd[d]=src[d];
+  if(okDate(r.last)&&!hist.includes(r.last))hist.push(r.last);
+  if(r.by&&okDate(r.last)&&!byd[r.last])byd[r.last]=String(r.by);
+ }
+ hist=[...new Set(hist)].sort().reverse();
+ const last=hist[0]||'';
+ return{last,hist,by:last&&byd[last]||'',byd};
+}
+function pack(r){
+ const n=[''],idx=w=>{let i=n.indexOf(w);if(i<0){n.push(w);i=n.length-1}return i};
+ let d='';
+ for(const day of (r&&r.hist)||[]){const x=dnum(day);if(x<0)continue;d+=x.toString(36).padStart(3,'0')+idx((r.byd&&r.byd[day]||'').slice(0,20)).toString(36)}
+ return{d,n};
 }
 function apply(raw){
  /* Solo vale lo guardado por esta versión (v:2); lo antiguo se ignora */
@@ -362,8 +406,8 @@ function apply(raw){
  const keep={};for(const k of pending.keys())keep[k]=true;
  for(const t of TASKS){
   const key=t.store||t.id;if(keep[key])continue;
-  const v=data[key],r=v?(t.sub?v[t.sub]:v):null;
-  if(r&&okDate(r.last))S.tasks[t.id]=norm(r);else delete S.tasks[t.id];
+  const v=data[key],r=v?(t.sub?v[t.sub]:v):null,n=r?norm(r):null;
+  if(n&&okDate(n.last))S.tasks[t.id]=n;else delete S.tasks[t.id];
  }
  if(!keep.ajustes&&!(data&&'ajustes' in data))S.season='auto';
  if(!keep.carino&&!(data&&'carino' in data))S.love={date:'',n:0};
@@ -389,13 +433,14 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 /* Cada cambio de tarea viaja como operaciones (añadir o quitar una fecha) que se
    aplican sobre lo que ya hay en la hoja, para no pisar lo que apuntó otro móvil. */
 function applyOps(base,ops){
- const r=base&&okDate(base.last)?norm(base):EMPTY();
+ const r=base?norm(base):EMPTY();
  let hist=r.hist.slice();const byd=Object.assign({},r.byd);
  for(const o of ops||[]){
   if(o.add){hist=hist.filter(d=>d!==o.add);hist.push(o.add);byd[o.add]=o.by||''}
   if(o.del){hist=hist.filter(d=>d!==o.del);delete byd[o.del]}
  }
- hist.sort().reverse();hist=hist.slice(0,120);
+ const cut=addDays(today(),-KEEP_DAYS);
+ hist.sort().reverse();hist=hist.filter(d=>d>=cut).slice(0,400);
  for(const d of Object.keys(byd))if(!hist.includes(d))delete byd[d];
  const last=hist[0]||'';
  return{last,hist,by:last&&byd[last]||'',byd};
@@ -413,12 +458,17 @@ async function flush(){
     const group=TASKS.filter(t=>(t.store||t.id)===k);
     for(const t of group){
      const base=t.sub?cur[t.sub]:cur,ops=v._ops[t.sub||'self'];
-     const r=ops?applyOps(base,ops):(base&&okDate(base.last)?norm(base):EMPTY());
+     const r=ops?applyOps(base,ops):(base?norm(base):EMPTY());
      if(t.sub)send[t.sub]=r;else Object.assign(send,r);
      if(fresh)setRec(t,r);
     }
    }
-   const body=Object.assign({},send);delete body._log;delete body._ops;
+   const body={v:2};
+   for(const t of TASKS.filter(t=>(t.store||t.id)===k)){
+    const r=t.sub?send[t.sub]:send;
+    if(r&&(r.hist||r.d!==undefined))Object.assign(t.sub?(body[t.sub]={}):body,pack(norm(r)));
+   }
+   if(!TASKS.some(t=>(t.store||t.id)===k))for(const x of Object.keys(send))if(x!=='_log'&&x!=='_ops')body[x]=send[x];
    await call({op:'set',clave:k,valor:JSON.stringify(Object.assign(body,{_log:v._log||''})),quien:U.name});
    if(pending.get(k)===v)pending.delete(k);saveLocal();render();sync('ok','Guardado en Google Drive')}
   catch(e){sync('err',e.message==='clave'?'La clave de config.js no coincide con la del script de Google.':'Sin conexión. Se enviará cuando vuelva.');return}
@@ -508,6 +558,16 @@ $('setupf').addEventListener('submit',async e=>{
  try{localStorage.setItem(LSU,JSON.stringify(U))}catch(err){}
  $('setup').close();saveLocal();render();flush();load();
 });
+
+/* ---- pantallas ---- */
+function route(){
+ const cal=location.hash==='#calendario';
+ $('v-tareas').hidden=cal;$('v-cal').hidden=!cal;
+ $('t-tareas').toggleAttribute('aria-current',!cal);$('t-cal').toggleAttribute('aria-current',cal);
+ if(!cal)$('t-tareas').setAttribute('aria-current','page');else $('t-cal').setAttribute('aria-current','page');
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
 
 render();
 if(!U.name)openSetup('');else{flush();load()}
