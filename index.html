@@ -81,6 +81,27 @@ main{max-width:720px;margin:0 auto;padding:20px 16px max(40px,env(safe-area-inse
 .edit input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .hist{font-size:13px;color:var(--soft);margin:10px 0 0}
 .resetw{display:flex;justify-content:center;margin-top:18px}.resetw .sec{color:var(--late);border-color:var(--late)}
+.cal{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calh h3{font-size:21px;text-align:center}
+.calh button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:24px;line-height:1}
+.key{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--soft);margin-bottom:12px}
+.key i,.dots i,.detail i{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;flex:none}
+i.ring{background:transparent;border:2px solid var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:12px;color:var(--soft);text-align:center;font-weight:800;padding-bottom:2px}
+.day{min-height:58px;justify-content:flex-start;border:0;border-radius:10px;background:var(--track);padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:700}
+.day.today{box-shadow:inset 0 0 0 2px var(--band)}
+.day[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dots{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;padding:0 2px}
+.tag{display:block;border-radius:5px;color:#fff;font-size:12px;font-weight:800;line-height:1.35;text-align:center;border:1.5px solid transparent;white-space:nowrap;overflow:hidden}
+.key .tag{display:inline-block;padding:0 5px;vertical-align:middle}
+.tag.nx{background:var(--card);border-color:var(--soft);color:var(--soft)}
+.day[aria-pressed=true] .tag.nx{background:var(--card)}
+.detail{margin-top:14px;font-size:15px}
+.detail ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.detail li{display:flex;align-items:center;gap:8px}
+.detail p{margin:6px 0 0;color:var(--soft)}
 .season{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
 .season h3{font-size:19px;margin-bottom:4px}
 .season p{margin:0 0 10px;color:var(--soft);font-size:14px}
@@ -153,6 +174,12 @@ dialog .row button{flex:1}
 <main>
  <div class="love" id="love"><span class="dot"></span><span id="lovetxt">Cariño de hoy: pendiente</span></div>
  <div class="list" id="list"></div>
+ <section class="cal" id="cal">
+  <div class="calh"><button id="cprev" aria-label="Mes anterior">‹</button><h3 id="ctitle"></h3><button id="cnext" aria-label="Mes siguiente">›</button></div>
+  <div class="key" id="ckey"></div>
+  <div class="grid" id="cgrid"></div>
+  <div class="detail" id="cdetail" aria-live="polite"></div>
+ </section>
  <section class="season">
   <h3>Temporada de las fuentes</h3>
   <p id="seasontxt"></p>
@@ -245,6 +272,40 @@ function status(i,t){
  if(i.left===1)return t.days===1?['ok','Hecho hoy']:['warn','Mañana'];
  return['ok','En '+i.left+' días'];
 }
+/* ---- calendario ---- */
+const COL={pipeta:'#3b82c4',comida:'#d63a3f',agua_salon:'#22a6c8',agua_gimnasio:'#156f8c',arenero:'#8f6bb3'};
+const SHORT={pipeta:'Pipeta',comida:'Comida',agua_salon:'Fuente salón',agua_gimnasio:'Fuente gimnasio',arenero:'Arenero'};
+const TAG={pipeta:'Pip',comida:'Com',agua_salon:'Sal',agua_gimnasio:'Gim',arenero:'Are'};
+let calM=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})(),calSel=today();
+function events(){
+ const ev={},add=(d,o)=>{(ev[d]=ev[d]||[]).push(o)};
+ for(const t of TASKS){const rec=S.tasks[t.id];if(!rec||!okDate(rec.last))continue;
+  for(const d of rec.hist||[])if(okDate(d))add(d,{t,done:true,by:rec.byd&&rec.byd[d]||''});
+  const i=info(t);if(i.next&&i.next>=today())add(i.next,{t,done:false});
+ }
+ return ev;
+}
+function renderCal(){
+ const ev=events(),t0=today(),{y,m}=calM;
+ const title=new Date(y,m,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+ $('ctitle').textContent=title.charAt(0).toUpperCase()+title.slice(1);
+ $('ckey').innerHTML=TASKS.map(t=>`<span><b class="tag" style="background:${COL[t.id]}">${TAG[t.id]}</b> ${SHORT[t.id]}</span>`).join('')+'<span><b class="tag nx">Pip</b> Toca ese día</span>';
+ const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ let h=['L','M','X','J','V','S','D'].map(d=>`<span class="dow">${d}</span>`).join('');
+ for(let i=0;i<first;i++)h+='<span></span>';
+ for(let d=1;d<=days;d++){
+  const ds=y+'-'+pad(m+1)+'-'+pad(d),list=ev[ds]||[];
+  const dots=list.map(e=>e.done?`<b class="tag" style="background:${COL[e.t.id]}">${TAG[e.t.id]}</b>`:`<b class="tag nx" style="border-color:${COL[e.t.id]};color:${COL[e.t.id]}">${TAG[e.t.id]}</b>`).join('');
+  h+=`<button class="day${ds===t0?' today':''}" data-d="${ds}" aria-pressed="${ds===calSel}" aria-label="${d}${list.length?', '+list.length+' cosas':''}"><span>${d}</span><span class="dots">${dots}</span></button>`;
+ }
+ $('cgrid').innerHTML=h;
+ const sel=ev[calSel]||[],dt=parse(calSel).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+ $('cdetail').innerHTML=`<b>${dt.charAt(0).toUpperCase()+dt.slice(1)}</b>`+(sel.length?'<ul>'+sel.map(e=>`<li><i class="${e.done?'':'ring'}" style="${e.done?'background':'border-color'}:${COL[e.t.id]}"></i>${e.t.name} · ${e.done?(e.by?'hecho por '+esc(e.by):'hecho'):(calSel===t0?'toca hoy':'toca este día')}</li>`).join('')+'</ul>':'<p>Nada apuntado este día.</p>');
+}
+$('cprev').addEventListener('click',()=>{calM.m--;if(calM.m<0){calM.m=11;calM.y--}renderCal()});
+$('cnext').addEventListener('click',()=>{calM.m++;if(calM.m>11){calM.m=0;calM.y++}renderCal()});
+$('cgrid').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;calSel=b.dataset.d;renderCal()});
+
 function render(){
  const t0=today(),pend=[];
  $('list').innerHTML=TASKS.map(t=>{
@@ -274,6 +335,7 @@ function render(){
  $('hint').textContent=loved?'Ronroneando ('+S.love.n+')':'Tócala para darle cariño';
  $('seasontxt').textContent='Las fuentes tocan cada 2 semanas en invierno, cada semana y media en entretiempo y cada semana en verano. En automático ahora es '+SEASONS[autoSeason()].n+'.';
  for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.s===S.season));
+ renderCal();
  $('whoami').textContent=U.name?'Estás como '+U.name+'.':'';
 }
 
@@ -286,6 +348,13 @@ async function call(params){
  if(!j.ok)throw new Error(j.error||'error');
  return j;
 }
+function norm(r){
+ const hist=(Array.isArray(r.hist)?r.hist:[]).filter(okDate),byd={};
+ const src=r.byd&&typeof r.byd==='object'?r.byd:{};
+ for(const d of hist)if(typeof src[d]==='string')byd[d]=src[d];
+ if(r.by&&okDate(r.last)&&!byd[r.last])byd[r.last]=String(r.by);
+ return{last:r.last,hist,by:String(r.by||''),byd};
+}
 function apply(raw){
  /* Solo vale lo guardado por esta versión (v:2); lo antiguo se ignora */
  const data={};for(const[k,v]of Object.entries(raw||{}))if(v&&v.v===2)data[k]=v;
@@ -294,7 +363,7 @@ function apply(raw){
  for(const t of TASKS){
   const key=t.store||t.id;if(keep[key])continue;
   const v=data[key],r=v?(t.sub?v[t.sub]:v):null;
-  if(r&&okDate(r.last))S.tasks[t.id]={last:r.last,hist:Array.isArray(r.hist)?r.hist:[],by:r.by||''};else delete S.tasks[t.id];
+  if(r&&okDate(r.last))S.tasks[t.id]=norm(r);else delete S.tasks[t.id];
  }
  if(!keep.ajustes&&!(data&&'ajustes' in data))S.season='auto';
  if(!keep.carino&&!(data&&'carino' in data))S.love={date:'',n:0};
@@ -317,25 +386,52 @@ async function load(){
  finally{loading=false}
 }
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+/* Cada cambio de tarea viaja como operaciones (añadir o quitar una fecha) que se
+   aplican sobre lo que ya hay en la hoja, para no pisar lo que apuntó otro móvil. */
+function applyOps(base,ops){
+ const r=base&&okDate(base.last)?norm(base):EMPTY();
+ let hist=r.hist.slice();const byd=Object.assign({},r.byd);
+ for(const o of ops||[]){
+  if(o.add){hist=hist.filter(d=>d!==o.add);hist.push(o.add);byd[o.add]=o.by||''}
+  if(o.del){hist=hist.filter(d=>d!==o.del);delete byd[o.del]}
+ }
+ hist.sort().reverse();hist=hist.slice(0,120);
+ for(const d of Object.keys(byd))if(!hist.includes(d))delete byd[d];
+ const last=hist[0]||'';
+ return{last,hist,by:last&&byd[last]||'',byd};
+}
+function setRec(t,r){if(r&&okDate(r.last))S.tasks[t.id]=r;else delete S.tasks[t.id]}
 async function flush(){
  if(!API||!U.name)return;
  for(const[k,v]of [...pending]){
   try{
    let send=v;
-   if(v&&v._only){
-    /* Fuentes: se guardan juntas; se coge la otra de la hoja para no pisarla */
+   if(v&&v._ops){
     const j=await call({op:'get'}),cur=j.data&&j.data[k]&&j.data[k].v===2?j.data[k]:{};
-    send=Object.assign({},v);delete send._only;
-    for(const t of TASKS)if(t.store===k&&!v._only.includes(t.sub)&&cur[t.sub]){
-     send[t.sub]=cur[t.sub];
-     if(!pending.has(k)||pending.get(k)===v){if(okDate(cur[t.sub].last))S.tasks[t.id]={last:cur[t.sub].last,hist:Array.isArray(cur[t.sub].hist)?cur[t.sub].hist:[],by:cur[t.sub].by||''};else delete S.tasks[t.id]}
+    const fresh=pending.get(k)===v;
+    send={v:2};
+    const group=TASKS.filter(t=>(t.store||t.id)===k);
+    for(const t of group){
+     const base=t.sub?cur[t.sub]:cur,ops=v._ops[t.sub||'self'];
+     const r=ops?applyOps(base,ops):(base&&okDate(base.last)?norm(base):EMPTY());
+     if(t.sub)send[t.sub]=r;else Object.assign(send,r);
+     if(fresh)setRec(t,r);
     }
    }
-   await call({op:'set',clave:k,valor:JSON.stringify(send),quien:U.name,tarea:v&&v._log||''});if(pending.get(k)===v)pending.delete(k);saveLocal();render();sync('ok','Guardado en Google Drive')}
+   const body=Object.assign({},send);delete body._log;delete body._ops;
+   await call({op:'set',clave:k,valor:JSON.stringify(Object.assign(body,{_log:v._log||''})),quien:U.name});
+   if(pending.get(k)===v)pending.delete(k);saveLocal();render();sync('ok','Guardado en Google Drive')}
   catch(e){sync('err',e.message==='clave'?'La clave de config.js no coincide con la del script de Google.':'Sin conexión. Se enviará cuando vuelva.');return}
  }
 }
-function put(key,val){val=Object.assign({v:2},val);saveLocal();pending.set(key,val);try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}flush().then(()=>{try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}})}
+function put(key,val){
+ val=Object.assign({v:2},val);
+ /* si ya había algo pendiente de esta tarea, se suman las operaciones */
+ const old=pending.get(key);
+ if(old&&old._ops&&val._ops){const m={};for(const s of new Set([...Object.keys(old._ops),...Object.keys(val._ops)]))m[s]=[...(old._ops[s]||[]),...(val._ops[s]||[])];val._ops=m}
+ saveLocal();pending.set(key,val);try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}
+ flush().then(()=>{try{localStorage.setItem(LS+'-pend',JSON.stringify([...pending]))}catch(e){}});
+}
 try{const p=JSON.parse(localStorage.getItem(LS+'-pend')||'[]');for(const[k,v]of p)pending.set(k,v)}catch(e){}
 
 /* ---- acciones ---- */
@@ -343,21 +439,19 @@ function toast(t,fn){
  undoFn=fn;$('toasttxt').textContent=t;$('undo').style.display=fn?'':'none';
  $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),5000);
 }
-const EMPTY=()=>({last:'',hist:[],by:''});
-function save(t,log){
- if(!t.store)return put(t.id,Object.assign({_log:log},S.tasks[t.id]||EMPTY()));
- const v={_log:t.sub+': '+log,_only:[t.sub]};
- for(const x of TASKS)if(x.store===t.store)v[x.sub]=S.tasks[x.id]||EMPTY();
- put(t.store,v);
+const EMPTY=()=>({last:'',hist:[],by:'',byd:{}});
+function save(t,log,op){
+ put(t.store||t.id,{_log:(t.sub?t.sub+': ':'')+log,_ops:{[t.sub||'self']:[op]}});
 }
 function setLast(id,date){
- const prev=S.tasks[id]?JSON.parse(JSON.stringify(S.tasks[id])):{last:'',hist:[],by:''};
- const hist=(prev.hist||[]).filter(d=>okDate(d)&&d!==date);
- hist.push(date);hist.sort().reverse();
- const rec={last:hist[0],hist:hist.slice(0,12),by:U.name};
  const t=TASKS.find(x=>x.id===id);
- S.tasks[id]=rec;save(t,date);render();
- toast(t.name+' apuntada',()=>{S.tasks[id]=prev;save(t,'deshecho');render()});
+ const prev=S.tasks[id]?JSON.parse(JSON.stringify(S.tasks[id])):EMPTY();
+ const had=prev.hist&&prev.hist.includes(date),hadBy=prev.byd&&prev.byd[date]||'';
+ setRec(t,applyOps(prev,[{add:date,by:U.name}]));save(t,date,{add:date,by:U.name});render();
+ toast(t.name+' apuntada',()=>{
+  const op=had?{add:date,by:hadBy}:{del:date};
+  setRec(t,applyOps(S.tasks[id],[op]));save(t,'deshecho',op);render();
+ });
 }
 $('list').addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
