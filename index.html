@@ -80,6 +80,7 @@ main{max-width:720px;margin:0 auto;padding:20px 16px max(40px,env(safe-area-inse
 .edit.on{display:flex}
 .edit input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .hist{font-size:13px;color:var(--soft);margin:10px 0 0}
+.resetw{display:flex;justify-content:center;margin-top:18px}.resetw .sec{color:var(--late);border-color:var(--late)}
 .season{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
 .season h3{font-size:19px;margin-bottom:4px}
 .season p{margin:0 0 10px;color:var(--soft);font-size:14px}
@@ -164,7 +165,7 @@ dialog .row button{flex:1}
  </section>
  <p class="note"><span class="sync" id="dot"></span><span id="note">Conectando…</span></p>
  <div class="who"><span id="whoami"></span><button id="cfgbtn">Cambiar</button></div>
- <div class="who"><button id="resetbtn">Restablecer datos</button></div>
+ <div class="resetw"><button class="sec" id="resetbtn">Restablecer datos</button></div>
 </main>
 <div class="toast" id="toast" role="status"><span id="toasttxt"></span><button id="undo">Deshacer</button></div>
 
@@ -200,7 +201,8 @@ const SEASONS={invierno:{d:14,n:'invierno'},medio:{d:10.5,n:'entretiempo'},veran
 const TASKS=[
  {id:'pipeta',name:'Pipeta',what:'Desparasitante, cada 4 meses',months:4},
  {id:'comida',name:'Comida',what:'Cambiarla cada día',days:1},
- {id:'agua',name:'Fuentes de agua',what:'Rellenar las 2 fuentes (2,5 L)',water:true},
+ {id:'agua_salon',name:'Fuente del salón',water:true,icon:'agua',store:'agua',sub:'salon'},
+ {id:'agua_gimnasio',name:'Fuente del gimnasio',water:true,icon:'agua',store:'agua',sub:'gimnasio'},
  {id:'arenero',name:'Arenero',what:'Cambiarlo cada 4 días',days:4}
 ];
 const API=(window.MANGO_CONFIG&&window.MANGO_CONFIG.url||'').trim();
@@ -249,11 +251,11 @@ function render(){
   const i=info(t),[cls,txt]=status(i,t);
   if(i.none||i.left<=0)pend.push(t.name.toLowerCase());
   const didToday=i.rec&&i.rec.last===t0;
-  const what=t.water?'Rellenar las 2 fuentes · cada '+String(waterDays()).replace('.',',')+' días ('+SEASONS[curSeason()].n+')':t.what;
+  const what=t.water?'Rellenar (2,5 L) · cada '+String(waterDays()).replace('.',',')+' días ('+SEASONS[curSeason()].n+')':t.what;
   const hist=(i.rec&&Array.isArray(i.rec.hist)?i.rec.hist:[]).filter(okDate).slice(1,4).map(fmt).join(' · ');
   const by=i.rec&&i.rec.by?' <span class="by">('+esc(i.rec.by)+')</span>':'';
   return `<article class="task" data-id="${t.id}">
-   <div class="top"><div class="ico">${ICONS[t.id]}</div>
+   <div class="top"><div class="ico">${ICONS[t.icon||t.id]}</div>
     <div class="tt"><h2>${t.name}</h2><p>${esc(what)}</p></div>
     <div class="st ${cls}">${txt}</div></div>
    <div class="bar"><i class="${cls}" style="width:${i.none?0:i.pct}%"></i></div>
@@ -289,14 +291,17 @@ function apply(raw){
  const data={};for(const[k,v]of Object.entries(raw||{}))if(v&&v.v===2)data[k]=v;
  /* La hoja de Google manda: lo que no está en ella se borra del móvil */
  const keep={};for(const k of pending.keys())keep[k]=true;
- for(const t of TASKS)if(!keep[t.id]&&!(data&&t.id in data))delete S.tasks[t.id];
+ for(const t of TASKS){
+  const key=t.store||t.id;if(keep[key])continue;
+  const v=data[key],r=v?(t.sub?v[t.sub]:v):null;
+  if(r&&okDate(r.last))S.tasks[t.id]={last:r.last,hist:Array.isArray(r.hist)?r.hist:[],by:r.by||''};else delete S.tasks[t.id];
+ }
  if(!keep.ajustes&&!(data&&'ajustes' in data))S.season='auto';
  if(!keep.carino&&!(data&&'carino' in data))S.love={date:'',n:0};
  for(const[k,v]of Object.entries(data||{})){
   if(pending.has(k))continue;
   if(k==='ajustes')S.season=v&&v.season||'auto';
   else if(k==='carino')S.love={date:v&&v.date||'',n:v&&v.n||0};
-  else if(TASKS.some(t=>t.id===k))S.tasks[k]={last:v&&v.last||'',hist:v&&Array.isArray(v.hist)?v.hist:[],by:v&&v.by||''};
  }
 }
 let loading=false;
@@ -315,7 +320,18 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 async function flush(){
  if(!API||!U.name)return;
  for(const[k,v]of [...pending]){
-  try{await call({op:'set',clave:k,valor:JSON.stringify(v),quien:U.name,tarea:v&&v._log||''});if(pending.get(k)===v)pending.delete(k);sync('ok','Guardado en Google Drive')}
+  try{
+   let send=v;
+   if(v&&v._only){
+    /* Fuentes: se guardan juntas; se coge la otra de la hoja para no pisarla */
+    const j=await call({op:'get'}),cur=j.data&&j.data[k]&&j.data[k].v===2?j.data[k]:{};
+    send=Object.assign({},v);delete send._only;
+    for(const t of TASKS)if(t.store===k&&!v._only.includes(t.sub)&&cur[t.sub]){
+     send[t.sub]=cur[t.sub];
+     if(!pending.has(k)||pending.get(k)===v){if(okDate(cur[t.sub].last))S.tasks[t.id]={last:cur[t.sub].last,hist:Array.isArray(cur[t.sub].hist)?cur[t.sub].hist:[],by:cur[t.sub].by||''};else delete S.tasks[t.id]}
+    }
+   }
+   await call({op:'set',clave:k,valor:JSON.stringify(send),quien:U.name,tarea:v&&v._log||''});if(pending.get(k)===v)pending.delete(k);saveLocal();render();sync('ok','Guardado en Google Drive')}
   catch(e){sync('err',e.message==='clave'?'La clave de config.js no coincide con la del script de Google.':'Sin conexión. Se enviará cuando vuelva.');return}
  }
 }
@@ -327,14 +343,21 @@ function toast(t,fn){
  undoFn=fn;$('toasttxt').textContent=t;$('undo').style.display=fn?'':'none';
  $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),5000);
 }
+const EMPTY=()=>({last:'',hist:[],by:''});
+function save(t,log){
+ if(!t.store)return put(t.id,Object.assign({_log:log},S.tasks[t.id]||EMPTY()));
+ const v={_log:t.sub+': '+log,_only:[t.sub]};
+ for(const x of TASKS)if(x.store===t.store)v[x.sub]=S.tasks[x.id]||EMPTY();
+ put(t.store,v);
+}
 function setLast(id,date){
  const prev=S.tasks[id]?JSON.parse(JSON.stringify(S.tasks[id])):{last:'',hist:[],by:''};
  const hist=(prev.hist||[]).filter(d=>okDate(d)&&d!==date);
  hist.push(date);hist.sort().reverse();
  const rec={last:hist[0],hist:hist.slice(0,12),by:U.name};
- S.tasks[id]=rec;put(id,Object.assign({_log:date},rec));render();
  const t=TASKS.find(x=>x.id===id);
- toast(t.name+' apuntada',()=>{S.tasks[id]=prev;put(id,Object.assign({_log:'deshecho'},prev));render()});
+ S.tasks[id]=rec;save(t,date);render();
+ toast(t.name+' apuntada',()=>{S.tasks[id]=prev;save(t,'deshecho');render()});
 }
 $('list').addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
@@ -365,7 +388,8 @@ $('rno').addEventListener('click',()=>$('reset').close());
 $('resetf').addEventListener('submit',e=>{
  e.preventDefault();$('reset').close();
  S={tasks:{},season:'auto',love:{date:'',n:0}};
- for(const t of TASKS)put(t.id,{_log:'restablecido',last:'',hist:[],by:U.name});
+ for(const t of TASKS)if(!t.store)put(t.id,Object.assign({_log:'restablecido'},EMPTY()));
+ put('agua',{_log:'restablecido',salon:EMPTY(),gimnasio:EMPTY()});
  put('carino',{date:'',n:0});put('ajustes',{season:'auto'});
  render();toast('Datos borrados',null);
 });
