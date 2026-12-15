@@ -279,8 +279,8 @@ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+Math.round(n));retu
 const addMonths=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
 const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const fmt=s=>parse(s).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
-/* Automático: verano de junio a septiembre, invierno el resto del año */
-const autoSeason=()=>{const m=new Date().getMonth();return m>=5&&m<=8?'verano':'invierno'};
+/* Automático (Murcia): invierno de noviembre a abril, verano de mayo a octubre */
+const autoSeason=()=>{const m=new Date().getMonth();return m>=4&&m<=9?'verano':'invierno'};
 const curSeason=()=>SEASONS[S.season]?S.season:autoSeason();
 const waterDays=()=>SEASONS[curSeason()].d;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -364,7 +364,7 @@ function render(){
  $('love').classList.toggle('done',loved);
  $('lovetxt').textContent=loved?'Cariño de hoy: '+S.love.n+(S.love.n===1?' caricia':' caricias'):'Cariño de hoy: pendiente';
  $('hint').textContent=loved?'Ronroneando ('+S.love.n+')':'Tócala para darle cariño';
- $('seasontxt').textContent='Las fuentes tocan cada 2 semanas en invierno y cada semana en verano. En automático es verano de junio a septiembre; ahora es '+SEASONS[autoSeason()].n+'.';
+ $('seasontxt').textContent='Las fuentes tocan cada 2 semanas en invierno y cada semana en verano. En automático es invierno de noviembre a abril y verano de mayo a octubre; ahora es '+SEASONS[autoSeason()].n+'.';
  for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.s===S.season));
  renderCal();
  $('whoami').textContent=U.name?'Estás como '+U.name+'.':'';

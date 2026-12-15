@@ -1,5 +1,5 @@
 // Guarda la app para que abra rápido y sin conexión. Los datos siempre van a Google.
-const CACHE = 'mango-v11';
+const CACHE = 'mango-v12';
 const FILES = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
