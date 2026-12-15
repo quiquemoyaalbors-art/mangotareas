@@ -210,6 +210,11 @@ dialog h2{font-size:26px;margin-bottom:6px}
 dialog p{margin:0 0 14px;color:var(--soft);font-size:15px}
 dialog label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 dialog input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+dialog input{display:block;max-width:100%;-webkit-appearance:none;appearance:none}
+dialog input[type=date]{height:46px;line-height:44px;text-align:start}
+dialog input[type=date]::-webkit-date-and-time-value{text-align:start;margin:0}
+dialog input[type=date]::-webkit-datetime-edit{padding:0}
+#xdlg{overflow-x:hidden}
 dialog .row{display:flex;gap:8px;margin-top:18px}
 dialog .row button{flex:1}
 dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0}
@@ -387,7 +392,7 @@ arenero:'<svg viewBox="0 0 32 32"><path d="M3 14h26l-2 13H5z" fill="#8f7aa8" str
 const SEASONS={invierno:{d:14,n:'invierno'},verano:{d:7,n:'verano'}};
 const BASE=[
  {id:'pipeta',name:'Pipeta',what:'Desparasitante, cada 4 meses',months:4},
- {id:'comida',name:'Comida',what:'Echarla cada 2 días',days:2,daily:true},
+ {id:'comida',name:'Comida',what:'Echarla cada 2 días',days:2,daily:true,multi:true},
  {id:'agua_salon',name:'Fuente del salón',water:true,icon:'agua',store:'agua',sub:'salon'},
  {id:'agua_gimnasio',name:'Fuente del gimnasio',water:true,icon:'agua',store:'agua',sub:'gimnasio'},
  {id:'filtro_salon',name:'Filtro fuente del salón',what:'Limpiar el filtro, cada mes',months:1,icon:'filtro',store:'agua',sub:'filtro_salon'},
@@ -425,8 +430,8 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-/* Hora a la que empieza el día (5 = de 5:00 a 5:00) */
-const DAY_START=5;
+/* Hora a la que empieza el día (0 = de 00:00 a 00:00) */
+const DAY_START=0;
 const today=()=>{const d=new Date();d.setHours(d.getHours()-DAY_START);return iso(d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+Math.round(n));return iso(d)};
 const addMonths=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
@@ -467,7 +472,8 @@ let calM=(()=>{const d=parse(today());return{y:d.getFullYear(),m:d.getMonth()}})
 function events(){
  const ev={},add=(d,o)=>{(ev[d]=ev[d]||[]).push(o)};
  for(const t of TASKS){const rec=S.tasks[t.id];if(!rec||!okDate(rec.last))continue;
-  for(const d of rec.hist||[])if(okDate(d))add(d,{t,done:true,by:rec.byd&&rec.byd[d]||'',hm:rec.hm&&rec.hm[d]||''});
+  for(const d of rec.hist||[])if(okDate(d)){add(d,{t,done:true,by:rec.byd&&rec.byd[d]||'',hm:rec.hm&&rec.hm[d]||''});
+   for(const o of (rec.more&&rec.more[d])||[])add(d,{t,done:true,extra:true,by:o[0],hm:o[1]})}
   const i=info(t);if(i.next&&i.next>=today())add(i.next,{t,done:false});
  }
  return ev;
@@ -482,7 +488,7 @@ function renderCal(){
  for(let i=0;i<first;i++)h+='<span></span>';
  for(let d=1;d<=days;d++){
   const ds=y+'-'+pad(m+1)+'-'+pad(d),list=ev[ds]||[];
-  const dots=list.map(e=>e.done?`<b class="tag" style="background:${COL[e.t.id]}">${TAG[e.t.id]}</b>`:`<b class="tag nx" style="border-color:${COL[e.t.id]};color:${COL[e.t.id]}">${TAG[e.t.id]}</b>`).join('');
+  const dots=list.filter(e=>!e.extra).map(e=>e.done?`<b class="tag" style="background:${COL[e.t.id]}">${TAG[e.t.id]}</b>`:`<b class="tag nx" style="border-color:${COL[e.t.id]};color:${COL[e.t.id]}">${TAG[e.t.id]}</b>`).join('');
   h+=`<button class="day${ds===t0?' today':''}" data-d="${ds}" aria-pressed="${ds===calSel}" aria-label="${d}${list.length?', '+list.length+' cosas':''}"><span>${d}</span><span class="dots">${dots}</span></button>`;
  }
  $('cgrid').innerHTML=h;
@@ -507,12 +513,14 @@ function render(){
   const hist=(i.rec&&Array.isArray(i.rec.hist)?i.rec.hist:[]).filter(okDate).slice(1,4).map(fmt).join(' · ');
   const by=i.rec&&i.rec.by?' <span class="by">('+esc(i.rec.by)+')</span>':'';
   const rel=d=>d===t0?'hoy':d===addDays(t0,-1)?'ayer':fmt(d);
-  const sub=bowlDue(t,i)?'<em>Recuerda revisar el cuenco</em>':i.none?esc(what):'Hecho '+rel(i.rec.last)+(i.rec.by?' · '+esc(i.rec.by):'');
+  const extras=!i.none&&i.rec.more&&i.rec.more[i.rec.last]||[];
+  const times=extras.length?[i.rec.hm&&i.rec.hm[i.rec.last]||''].concat(extras.map(o=>o[1])).filter(Boolean):[];
+  const sub=bowlDue(t,i)?'<em>Recuerda revisar el cuenco</em>':i.none?esc(what):extras.length?'Hecho '+rel(i.rec.last)+' '+(extras.length+1)+' veces'+(times.length?' · '+times.join(', '):''):'Hecho '+rel(i.rec.last)+(i.rec.by?' · '+esc(i.rec.by):'');
   const op=OPEN.has(t.id);
   return `<article class="task${op?' open':''}" data-id="${t.id}" style="--c:${COL[t.id]}">
    <div class="row">
     <button class="rowbtn" data-a="toggle" aria-expanded="${op}"><span class="ico">${ICONS[t.icon||t.id]}</span><span class="tt"><b>${SHORT[t.id]}</b><small>${sub}</small></span><span class="st ${cls}">${txt}</span></button>
-    <button class="chk${didToday?' did':''}" data-a="done" aria-label="Hecho hoy: ${t.name}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button class="chk${didToday?' did':''}" data-a="done" aria-label="${didToday&&t.multi?'Apuntar otra vez':'Hecho hoy'}: ${t.name}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
    </div>
    <div class="bar"><i style="width:${i.none?0:i.pct}%"></i></div>
    <div class="more">
@@ -563,15 +571,17 @@ const dnum=d=>diff(DAY0,d),dstr=n=>addDays(DAY0,n);
 const okHM=x=>typeof x==='string'&&/^\d{2}:\d{2}$/.test(x);
 const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 function norm(r){
- r=r||{};let hist=[],byd={},hm={};
+ r=r||{};let hist=[],byd={},hm={},more={};
  const names=Array.isArray(r.n)?r.n:[];
  if(typeof r.e==='string'){
   /* cada apunte: 3 letras día + 1 quién + 3 hora (minutos del día; zzz = sin hora) */
   for(let i=0;i+7<=r.e.length;i+=7){
    const n=parseInt(r.e.slice(i,i+3),36),w=parseInt(r.e[i+3],36),m=r.e.slice(i+4,i+7);
-   if(!isFinite(n))continue;const d=dstr(n);hist.push(d);
-   if(typeof names[w]==='string'&&names[w])byd[d]=names[w];
-   if(m!=='zzz'){const x=parseInt(m,36);if(x>=0&&x<1440)hm[d]=pad(Math.floor(x/60))+':'+pad(x%60)}
+   if(!isFinite(n))continue;const d=dstr(n);
+   const who=typeof names[w]==='string'?names[w]:'',x=m==='zzz'?-1:parseInt(m,36),h=x>=0&&x<1440?pad(Math.floor(x/60))+':'+pad(x%60):'';
+   /* la misma fecha otra vez = otra vez ese día (p. ej. dos comidas) */
+   if(hist.includes(d)){(more[d]=more[d]||[]).push([who,h]);continue}
+   hist.push(d);if(who)byd[d]=who;if(h)hm[d]=h;
   }
  }else if(typeof r.d==='string'){
   for(let i=0;i+4<=r.d.length;i+=4){
@@ -583,11 +593,13 @@ function norm(r){
   const src=r.byd&&typeof r.byd==='object'?r.byd:{},hs=r.hm&&typeof r.hm==='object'?r.hm:{};
   for(const d of hist){if(typeof src[d]==='string')byd[d]=src[d];if(okHM(hs[d]))hm[d]=hs[d]}
   if(okDate(r.last)&&!hist.includes(r.last))hist.push(r.last);
+  const mo=r.more&&typeof r.more==='object'?r.more:{};
+  for(const d of hist)if(Array.isArray(mo[d])&&mo[d].length)more[d]=mo[d].filter(Array.isArray).map(x=>[String(x[0]||''),okHM(x[1])?x[1]:'']);
   if(r.by&&okDate(r.last)&&!byd[r.last])byd[r.last]=String(r.by);
  }
  hist=[...new Set(hist)].sort().reverse();
  const last=hist[0]||'';
- return{last,hist,by:last&&byd[last]||'',byd,hm};
+ return{last,hist,by:last&&byd[last]||'',byd,hm,more};
 }
 function pack(r){
  const n=[''],idx=w=>{let i=n.indexOf(w);if(i<0){n.push(w);i=n.length-1}return i};
@@ -595,7 +607,9 @@ function pack(r){
  for(const day of (r&&r.hist)||[]){
   const x=dnum(day);if(x<0)continue;
   const t=r.hm&&r.hm[day],m=okHM(t)?(+t.slice(0,2))*60+(+t.slice(3)):-1;
-  e+=x.toString(36).padStart(3,'0')+idx((r.byd&&r.byd[day]||'').slice(0,20)).toString(36)+(m<0?'zzz':m.toString(36).padStart(3,'0'));
+  const ent=(who,t)=>{const m=okHM(t)?(+t.slice(0,2))*60+(+t.slice(3)):-1;return x.toString(36).padStart(3,'0')+idx(String(who||'').slice(0,20)).toString(36)+(m<0?'zzz':m.toString(36).padStart(3,'0'))};
+  e+=ent(r.byd&&r.byd[day],t);
+  for(const o of (r.more&&r.more[day])||[])e+=ent(o[0],o[1]);
  }
  return{e,n};
 }
@@ -635,17 +649,22 @@ function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
    aplican sobre lo que ya hay en la hoja, para no pisar lo que apuntó otro móvil. */
 function applyOps(base,ops){
  const r=base?norm(base):EMPTY();
- let hist=r.hist.slice();const byd=Object.assign({},r.byd),hm=Object.assign({},r.hm);
+ let hist=r.hist.slice();const byd=Object.assign({},r.byd),hm=Object.assign({},r.hm),more=JSON.parse(JSON.stringify(r.more||{}));
  for(const o of ops||[]){
-  if(o.add){hist=hist.filter(d=>d!==o.add);hist.push(o.add);byd[o.add]=o.by||'';if(okHM(o.hm))hm[o.add]=o.hm;else delete hm[o.add]}
-  if(o.del){hist=hist.filter(d=>d!==o.del);delete byd[o.del];delete hm[o.del]}
+  /* x: apuntar otra vez el mismo día (si ese día ya estaba) */
+  if(o.add&&o.x&&hist.includes(o.add)){(more[o.add]=more[o.add]||[]).push([o.by||'',okHM(o.hm)?o.hm:''])}
+  else if(o.add){hist=hist.filter(d=>d!==o.add);hist.push(o.add);byd[o.add]=o.by||'';if(okHM(o.hm))hm[o.add]=o.hm;else delete hm[o.add]}
+  if(o.del){hist=hist.filter(d=>d!==o.del);delete byd[o.del];delete hm[o.del];delete more[o.del]}
+  if(o.delx&&more[o.delx]){const l=more[o.delx];let k=-1;for(let j=l.length-1;j>=0;j--)if(l[j][1]===(o.hm||'')&&l[j][0]===(o.by||'')){k=j;break}
+   l.splice(k<0?l.length-1:k,1);if(!l.length)delete more[o.delx]}
  }
  const cut=addDays(today(),-KEEP_DAYS);
  hist.sort().reverse();hist=hist.filter(d=>d>=cut).slice(0,400);
  for(const d of Object.keys(byd))if(!hist.includes(d))delete byd[d];
  for(const d of Object.keys(hm))if(!hist.includes(d))delete hm[d];
+ for(const d of Object.keys(more))if(!hist.includes(d))delete more[d];
  const last=hist[0]||'';
- return{last,hist,by:last&&byd[last]||'',byd,hm};
+ return{last,hist,by:last&&byd[last]||'',byd,hm,more};
 }
 function setRec(t,r){if(r&&okDate(r.last))S.tasks[t.id]=r;else delete S.tasks[t.id]}
 async function flush(){
@@ -693,7 +712,7 @@ function toast(t,fn){
  undoFn=fn;$('toasttxt').textContent=t;$('undo').style.display=fn?'':'none';
  $('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),5000);
 }
-const EMPTY=()=>({last:'',hist:[],by:'',byd:{},hm:{}});
+const EMPTY=()=>({last:'',hist:[],by:'',byd:{},hm:{},more:{}});
 function save(t,log,op){
  put(t.store||t.id,{_log:(t.sub?t.sub+': ':'')+log,_ops:{[t.sub||'self']:[op]}});
 }
@@ -701,6 +720,13 @@ function setLast(id,date,hm){
  const t=TASKS.find(x=>x.id===id);
  const prev=S.tasks[id]?JSON.parse(JSON.stringify(S.tasks[id])):EMPTY();
  const had=prev.hist&&prev.hist.includes(date),hadBy=prev.byd&&prev.byd[date]||'',hadHm=prev.hm&&prev.hm[date]||'';
+ if(t.multi&&prev.hist&&prev.hist.includes(date)){
+  /* ya estaba apuntada ese día: se apunta otra vez, con su hora */
+  const opx={add:date,by:U.name,hm:okHM(hm)?hm:'',x:1};
+  setRec(t,applyOps(prev,[opx]));save(t,date+' (otra vez)'+(opx.hm?' '+opx.hm:''),opx);render();
+  toast(t.name+' apuntada otra vez',()=>{const op={delx:date,by:opx.by,hm:opx.hm};setRec(t,applyOps(S.tasks[id],[op]));save(t,'deshecho',op);render()});
+  return;
+ }
  const op0={add:date,by:U.name,hm:okHM(hm)?hm:''};
  setRec(t,applyOps(prev,[op0]));save(t,date+(op0.hm?' '+op0.hm:''),op0);render();
  toast(t.name+' apuntada',()=>{
@@ -814,7 +840,7 @@ window.addEventListener('hashchange',route);route();
 
 rebuild();render();
 if(!U.name)openSetup('');else{flush();load()}
-/* ---- cambio de día: a las 5:00 se renueva la pantalla de Tareas ---- */
+/* ---- cambio de día: a las 00:00 se renueva la pantalla de Tareas ---- */
 let shownDay=today();
 function dayCheck(){
  const t0=today();if(t0===shownDay)return;
