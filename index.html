@@ -143,7 +143,7 @@ dialog label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 dialog input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 dialog .row{display:flex;gap:8px;margin-top:18px}
 dialog .row button{flex:1}
-#toasttxt{white-space:nowrap}
+#toasttxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .err{color:var(--late);font-weight:700;font-size:14px;min-height:20px;margin-top:8px}
 </style>
 </head>
@@ -247,6 +247,7 @@ const ICONS={
 pipeta:'<svg viewBox="0 0 32 32"><path d="M20 4l8 8-3 3-8-8z" fill="#7a5a44"/><path d="M17 7l8 8-11 11c-2 2-5 2-7 0s-2-5 0-7z" fill="#4fa3e0" stroke="#2b1a10" stroke-width="2"/><circle cx="8" cy="24" r="1.6" fill="#fff"/></svg>',
 comida:'<svg viewBox="0 0 32 32"><path d="M3 16h26l-3 10H6z" fill="#d63a3f" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><circle cx="11" cy="13" r="3" fill="#a5672a"/><circle cx="17" cy="12" r="3" fill="#c07a30"/><circle cx="22" cy="14" r="2.6" fill="#a5672a"/></svg>',
 agua:'<svg viewBox="0 0 32 32"><path d="M16 3c5 7 9 12 9 17a9 9 0 0 1-18 0c0-5 4-10 9-17z" fill="#4fa3e0" stroke="#2b1a10" stroke-width="2"/><path d="M12 21a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+filtro:'<svg viewBox="0 0 32 32"><path d="M5 6h22l-8 10v9l-6 3V16z" fill="#9fd3e8" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><path d="M9 10h14" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/></svg>',
 arenero:'<svg viewBox="0 0 32 32"><path d="M3 14h26l-2 13H5z" fill="#8f7aa8" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><path d="M6 14c3-3 6-3 9 0 3-3 7-3 11 0" fill="#e9cf9b" stroke="#2b1a10" stroke-width="2"/></svg>'
 };
 const SEASONS={invierno:{d:14,n:'invierno'},verano:{d:7,n:'verano'}};
@@ -255,6 +256,8 @@ const TASKS=[
  {id:'comida',name:'Comida',what:'Cambiarla cada día',days:1},
  {id:'agua_salon',name:'Fuente del salón',water:true,icon:'agua',store:'agua',sub:'salon'},
  {id:'agua_gimnasio',name:'Fuente del gimnasio',water:true,icon:'agua',store:'agua',sub:'gimnasio'},
+ {id:'filtro_salon',name:'Filtro fuente del salón',what:'Limpiar el filtro, cada mes',months:1,icon:'filtro',store:'agua',sub:'filtro_salon'},
+ {id:'filtro_gimnasio',name:'Filtro fuente del gimnasio',what:'Limpiar el filtro, cada mes',months:1,icon:'filtro',store:'agua',sub:'filtro_gimnasio'},
  {id:'arenero',name:'Arenero',what:'Cambiarlo cada 4 días',days:4}
 ];
 const API=(window.MANGO_CONFIG&&window.MANGO_CONFIG.url||'').trim();
@@ -302,9 +305,9 @@ function status(i,t){
  return['ok','En '+i.left+' días'];
 }
 /* ---- calendario ---- */
-const COL={pipeta:'#2f8a4c',comida:'#8a5a2e',agua_salon:'#0e918a',agua_gimnasio:'#1f3a8a',arenero:'#6f6f6f'};
-const SHORT={pipeta:'Pipeta',comida:'Comida',agua_salon:'Fuente salón',agua_gimnasio:'Fuente gimnasio',arenero:'Arenero'};
-const TAG={pipeta:'Pip',comida:'Com',agua_salon:'Sal',agua_gimnasio:'Gim',arenero:'Are'};
+const COL={pipeta:'#2f8a4c',comida:'#8a5a2e',agua_salon:'#0e918a',agua_gimnasio:'#1f3a8a',filtro_salon:'#7b4fa0',filtro_gimnasio:'#c2410c',arenero:'#6f6f6f'};
+const SHORT={pipeta:'Pipeta',comida:'Comida',agua_salon:'Fuente salón',agua_gimnasio:'Fuente gimnasio',filtro_salon:'Filtro salón',filtro_gimnasio:'Filtro gimnasio',arenero:'Arenero'};
+const TAG={pipeta:'Pip',comida:'Com',agua_salon:'Sal',agua_gimnasio:'Gim',filtro_salon:'FiS',filtro_gimnasio:'FiG',arenero:'Are'};
 let calM=(()=>{const d=parse(today());return{y:d.getFullYear(),m:d.getMonth()}})(),calSel=today();
 function events(){
  const ev={},add=(d,o)=>{(ev[d]=ev[d]||[]).push(o)};
@@ -558,7 +561,7 @@ $('resetf').addEventListener('submit',e=>{
  e.preventDefault();$('reset').close();
  S={tasks:{},season:'auto',love:{date:'',n:0}};
  for(const t of TASKS)if(!t.store)put(t.id,Object.assign({_log:'restablecido'},EMPTY()));
- put('agua',{_log:'restablecido',salon:EMPTY(),gimnasio:EMPTY()});
+ const ag={_log:'restablecido'};for(const t of TASKS)if(t.store==='agua')ag[t.sub]=EMPTY();put('agua',ag);
  put('carino',{date:'',n:0});put('ajustes',{season:'auto'});
  render();toast('Datos borrados',null);
 });
