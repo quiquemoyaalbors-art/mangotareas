@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Tareas Mango">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff8ec,#1d140d);
@@ -151,7 +151,8 @@ i.ring{background:transparent;border:2px solid var(--soft)}
 .sp-bg{position:absolute;inset:0}
 .pw{position:absolute;left:var(--x);bottom:-40px;width:34px;fill:rgba(255,255,255,.55);transform:rotate(var(--r)) scale(var(--s));animation:sp-float 2.4s ease-out var(--d) both}
 .pw svg{width:100%;display:block}
-@keyframes sp-pop{0%{transform:scale(.3) translateY(40px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes sp-pop{0%{transform:scale(.55)}100%{transform:none}}
+html:has(#splash),html:has(#splash) body{background:#ffb43a}
 @keyframes sp-hop{0%,100%{transform:none}50%{transform:translateY(-10px)}}
 @keyframes sp-wag{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
 @keyframes sp-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
