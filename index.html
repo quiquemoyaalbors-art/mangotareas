@@ -41,6 +41,9 @@ h1{font-size:clamp(34px,9vw,52px);color:#2b1a10}
 :root[data-theme=dark] h1,:root[data-theme=dark] .sum{color:#fff3e2}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1,:root:not([data-theme=light]) .sum{color:#fff3e2}}
 .sum{margin:10px 0 0;font-weight:700;color:#4a2c14;font-size:16px}
+.date{margin:0 0 8px;font-weight:800;font-size:15px;color:#4a2c14}
+:root[data-theme=dark] .date{color:#fff3e2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .date{color:#fff3e2}}
 .pet{position:relative;justify-self:center;width:100%;max-width:300px;border:0;background:none;padding:0;touch-action:manipulation}
 .pet svg{display:block;width:100%;height:auto}
 .pet .body{transform-origin:150px 250px;transition:transform .25s}
@@ -150,6 +153,7 @@ dialog .row button{flex:1}
  <div class="hwrap">
   <div class="htxt">
    <h1>Tareas de Mango</h1>
+   <p class="date" id="today"></p>
    <p class="sum" id="sum">Cargando…</p>
   </div>
   <button class="pet" id="pet" aria-label="Acariciar a Mango">
@@ -350,6 +354,8 @@ function render(){
    </div>
    <div class="edit"><input type="date" max="${t0}" value="${i.rec?i.rec.last:t0}" aria-label="Fecha en que lo hiciste"><button class="sec" data-a="save">Guardar</button></div>
   </article>`}).join('');
+ const hoy=parse(t0).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+ $('today').textContent='Hoy, '+hoy;
  $('sum').textContent=pend.length?'Pendiente hoy: '+pend.join(', '):'Todo al día. ¡Mango está feliz!';
  const loved=S.love.date===t0;
  $('love').classList.toggle('done',loved);
@@ -571,8 +577,24 @@ window.addEventListener('hashchange',route);route();
 
 render();
 if(!U.name)openSetup('');else{flush();load()}
-setInterval(()=>{render();if(!document.hidden){flush();load()}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();flush();load()}});
+/* ---- cambio de día: a las 00:00 se renueva la pantalla de Tareas ---- */
+let shownDay=today();
+function dayCheck(){
+ const t0=today();if(t0===shownDay)return;
+ const old=parse(shownDay);
+ if(calM.y===old.getFullYear()&&calM.m===old.getMonth()){const n=parse(t0);calM={y:n.getFullYear(),m:n.getMonth()}}
+ if(calSel===shownDay)calSel=t0;
+ shownDay=t0;render();
+}
+function atMidnight(){
+ const n=new Date(),next=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,1);
+ setTimeout(()=>{dayCheck();load();atMidnight()},next-n);
+}
+atMidnight();
+setInterval(()=>{dayCheck();render();if(!document.hidden){flush();load()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayCheck();render();flush();load()}});
+window.addEventListener('pageshow',()=>{dayCheck();render()});
+window.addEventListener('focus',()=>{dayCheck();render()});
 window.addEventListener('online',()=>{flush();load()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
