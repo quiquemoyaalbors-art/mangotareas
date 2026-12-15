@@ -94,7 +94,8 @@ header.mini h1{font-size:clamp(32px,8vw,44px)}
 .edit.on{display:flex}
 .edit input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .hist{font-size:13px;color:var(--soft);margin:10px 0 0}
-.gadd{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--soft);font-weight:700;font-size:14px}
+.gadd{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:12px;padding:0 12px;border:1px dashed var(--line);border-radius:14px;color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;text-align:center}
+.gadd svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .resetw{display:flex;justify-content:center;margin-top:18px}.resetw .sec{color:var(--late);border-color:var(--late)}
 .cal{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -368,7 +369,8 @@ function render(){
  const t0=today(),pend=[];
  $('list').innerHTML=TASKS.map(t=>{
   const i=info(t),[cls,txt]=status(i,t);
-  if(i.none||i.left<=0)pend.push(t.name.toLowerCase());
+  /* pendiente hoy: lo diario que falta y lo que toca o va atrasado (lo que no se ha empezado no cuenta) */
+  if((t.days===1&&i.none)||(!i.none&&i.left<=0))pend.push(t.name.toLowerCase());
   const didToday=i.rec&&i.rec.last===t0;
   const what=t.water?'Rellenar (2,5 L) · cada '+String(waterDays()).replace('.',',')+' días ('+SEASONS[curSeason()].n+')':t.what;
   const hist=(i.rec&&Array.isArray(i.rec.hist)?i.rec.hist:[]).filter(okDate).slice(1,4).map(fmt).join(' · ');
@@ -380,7 +382,7 @@ function render(){
    <div class="bar"><i class="${cls}" style="width:${i.none?0:i.pct}%"></i></div>
    <div class="meta">${i.none?'<span>Marca la última vez que la hiciste para empezar.</span>':`<span>Última: <b>${fmt(i.rec.last)}${i.rec.hm&&i.rec.hm[i.rec.last]?', '+i.rec.hm[i.rec.last]:''}</b>${by}</span><span>Próxima: <b>${fmt(i.next)}</b></span>`}</div>
    ${hist?`<p class="hist">Antes: ${hist}</p>`:''}
-   ${!i.none&&GTITLE[t.id]?`<a class="gadd" href="${gcalUrl(t,i.next)}" target="_blank" rel="noopener">Añadir la próxima a Google Calendar</a>`:''}
+   ${GTITLE[t.id]?`<a class="gadd" href="${gcalUrl(t,i.none?t0:i.next)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>${i.none?'Añadir a Google Calendar':'Añadir la próxima a Google Calendar'}</a>`:''}
    <div class="acts">
     <button class="go${didToday?' did':''}" data-a="done">${didToday?'✓ Hecho hoy':'Hecho hoy'}</button>
     <button class="sec" data-a="edit">Otra fecha</button>
@@ -389,7 +391,8 @@ function render(){
   </article>`}).join('');
  const hoy=parse(t0).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
  $('today').textContent='Hoy, '+hoy;
- $('sum').textContent=pend.length?'Pendiente hoy: '+pend.join(', '):'Todo al día. ¡Mango está feliz!';
+ if(S.love.date!==t0)pend.push('cariño');
+ $('sum').textContent=pend.length?'Pendiente hoy: '+pend.join(', '):'Todo hecho por hoy. ¡Mango está feliz!';
  const loved=S.love.date===t0;
  $('love').classList.toggle('done',loved);
  $('lovetxt').textContent=loved?'Cariño de hoy: '+S.love.n+(S.love.n===1?' caricia':' caricias'):'Cariño de hoy: pendiente';
