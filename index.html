@@ -126,7 +126,7 @@ i.ring{background:transparent;border:2px solid var(--soft)}
 .gcal h3{font-size:19px;margin-bottom:4px}
 .gcal p{margin:0 0 12px;color:var(--soft);font-size:15px}
 .gcal .go{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%}
-.season{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.season{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px}
 .season h3{font-size:19px;margin-bottom:4px}
 .season p{margin:0 0 10px;color:var(--soft);font-size:14px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -297,9 +297,7 @@ dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:
  <div class="list" id="list"></div>
  <button class="addt" id="addt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir tarea</button>
  <section class="season">
-  <h3>Temporada de las fuentes</h3>
-  <p id="seasontxt"></p>
-  <div class="seg" id="seg">
+  <div class="seg" id="seg" role="group" aria-label="Temporada de las fuentes">
    <button data-s="auto">Auto</button>
    <button data-s="invierno">Invierno</button>
    <button data-s="verano">Verano</button>
@@ -528,7 +526,6 @@ function render(){
  $('love').classList.toggle('done',loved);
  $('lovetxt').textContent=loved?'Cariño de hoy: '+S.love.n+(S.love.n===1?' caricia':' caricias'):'Cariño de hoy: pendiente';
  $('hint').textContent=loved?'Ronroneando ('+S.love.n+')':'Tócala para darle cariño';
- $('seasontxt').textContent='Las fuentes tocan cada 2 semanas en invierno y cada semana en verano. En automático es invierno de noviembre a abril y verano de mayo a octubre; ahora es '+SEASONS[autoSeason()].n+'.';
  for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.s===S.season));
  renderCal();
  $('whoami').textContent=U.name?'Estás como '+U.name+'.':'';
