@@ -33,7 +33,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 header{background:var(--band);padding:max(12px,env(safe-area-inset-top)) 16px 0;position:relative;overflow:hidden}
 .hwrap{max-width:720px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:end;gap:8px}
 .htxt{padding-bottom:22px}
@@ -66,7 +66,7 @@ header.mini h1{font-size:clamp(32px,8vw,44px)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:14px;color:var(--soft);text-decoration:none;font-weight:800;font-size:13px;max-width:240px;width:100%;justify-self:center}
 .tabs svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--ink);background:var(--track)}
-.tabs a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.tabs a:focus-visible{outline:3px solid var(--ok);outline-offset:-3px}
 .love{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:18px;font-weight:700}
 .love .dot{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none}
 .love.done .dot{background:var(--accent)}
@@ -178,7 +178,7 @@ main{padding-top:12px!important}
 .rowbtn .tt b{font:600 17px/1.15 Fredoka,Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rowbtn .tt small{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rowbtn .tt small em{font-style:normal;color:var(--warn);font-weight:800}
-.rowbtn .st{font-size:13px!important}
+.rowbtn .st{font-size:13px!important;white-space:normal!important;max-width:84px;line-height:1.2}
 .chk{flex:none;width:44px;height:44px;margin:0 8px 0 4px;border-radius:50%;border:2px solid var(--line);background:none;display:grid;place-items:center;color:var(--soft)}
 .chk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .chk.did{background:var(--c);border-color:var(--c);color:#fff}
@@ -208,6 +208,19 @@ dialog label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
 dialog input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 dialog .row{display:flex;gap:8px;margin-top:18px}
 dialog .row button{flex:1}
+dialog select{font:inherit;font-size:16px;min-height:46px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-width:0}
+#xdlg{max-height:calc(100dvh - 24px);overflow:auto}
+.xrep{display:grid;grid-template-columns:auto 76px minmax(0,1fr);gap:8px;align-items:center;font-weight:700}
+.xrep.once{grid-template-columns:minmax(0,1fr)}.xrep.once #xcada,.xrep.once #xn{display:none}
+.xico{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.xico button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-size:clamp(10px,3.1vw,12.5px);letter-spacing:-.01em;font-weight:700;color:var(--soft);min-width:0;overflow:hidden}
+.xico button svg{width:30px;height:30px}
+.xico button[aria-pressed=true]{border-color:var(--ok);color:var(--ink);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt{font-weight:600;color:var(--soft)}
+.addt{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-top:8px;border:2px dashed var(--line);border-radius:16px;background:none;color:var(--ink);font-weight:800;font-size:16px}
+.addt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.cust{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cust .sec{min-height:44px;font-size:14px}.cust .del{color:var(--late);border-color:var(--late)}
 #toasttxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .err{color:var(--late);font-weight:700;font-size:14px;min-height:20px;margin-top:8px}
 </style>
@@ -282,6 +295,7 @@ dialog .row button{flex:1}
 <main>
  <div class="love" id="love"><span class="dot"></span><span id="lovetxt">Cariño de hoy: pendiente</span></div>
  <div class="list" id="list"></div>
+ <button class="addt" id="addt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Añadir tarea</button>
  <section class="season">
   <h3>Temporada de las fuentes</h3>
   <p id="seasontxt"></p>
@@ -329,10 +343,27 @@ dialog .row button{flex:1}
  </form>
 </dialog>
 
+<dialog id="xdlg">
+ <form id="xform" method="dialog">
+  <h2 id="xtitle">Nueva tarea</h2>
+  <p>Por ejemplo, una vacuna o un tratamiento del veterinario.</p>
+  <label for="xname">Nombre</label>
+  <input id="xname" required maxlength="30" placeholder="Por ejemplo, Vacuna de la rabia">
+  <label for="xn">Se repite</label>
+  <div class="xrep"><span id="xcada">Cada</span><input id="xn" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="Número"><select id="xu" aria-label="Unidad"><option value="d">días</option><option value="w">semanas</option><option value="m">meses</option><option value="y" selected>años</option><option value="once">No se repite</option></select></div>
+  <label>Icono</label>
+  <div class="xico" id="xico"></div>
+  <div id="xlastw"><label for="xlast">Última vez que se hizo <span class="opt">(opcional)</span></label>
+  <input id="xlast" type="date"></div>
+  <div class="err" id="xerr"></div>
+  <div class="row"><button class="sec" id="xno" type="button">Cancelar</button><button class="go" type="submit">Guardar</button></div>
+ </form>
+</dialog>
+
 <dialog id="reset">
  <form id="resetf" method="dialog">
   <h2>¿Empezar de cero?</h2>
-  <p>Se borran todas las fechas, el cariño y la temporada, en tu móvil y en el de los demás. No se puede deshacer.</p>
+  <p>Se borran todas las fechas, el cariño, la temporada y las tareas añadidas, en tu móvil y en el de los demás. No se puede deshacer.</p>
   <div class="row"><button class="sec" id="rno" type="button">Cancelar</button><button class="go" type="submit">Borrar todo</button></div>
  </form>
 </dialog>
@@ -341,6 +372,10 @@ dialog .row button{flex:1}
 <script>
 {
 const ICONS={
+x_vacuna:'<svg viewBox="0 0 32 32"><g transform="rotate(-45 16 16)"><path d="M0.5 16h6" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="14.2" width="3.2" height="3.6" rx=".6" fill="#b9c2cc" stroke="#2b1a10" stroke-width="1.4"/><rect x="9" y="11" width="14" height="10" rx="1.8" fill="#eef7fc" stroke="#2b1a10" stroke-width="2"/><rect x="10.4" y="12.4" width="7.6" height="7.2" rx=".6" fill="#4fa3e0"/><path d="M12.5 11v3.2M15.5 11v3.2M18.5 11v3.2" stroke="#2b1a10" stroke-width="1.3"/><path d="M23 8.5v15" stroke="#2b1a10" stroke-width="2.4" stroke-linecap="round"/><path d="M23 16h5" stroke="#2b1a10" stroke-width="2.2"/><path d="M28.5 12v8" stroke="#2b1a10" stroke-width="2.6" stroke-linecap="round"/></g></svg>',
+x_pastilla:'<svg viewBox="0 0 32 32"><g transform="rotate(-40 16 16)"><rect x="4" y="10" width="24" height="12" rx="6" fill="#fff" stroke="#2b1a10" stroke-width="2"/><path d="M16 10h-6a6 6 0 0 0 0 12h6z" fill="#e2585d" stroke="#2b1a10" stroke-width="2"/><path d="M8 14.5a2.5 2.5 0 0 1 2.5-2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>',
+x_vet:'<svg viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="18" rx="3.5" fill="#fff" stroke="#2b1a10" stroke-width="2"/><path d="M12 9V6.5A1.5 1.5 0 0 1 13.5 5h5A1.5 1.5 0 0 1 20 6.5V9" fill="none" stroke="#2b1a10" stroke-width="2"/><path d="M14 13h4v3h3v4h-3v3h-4v-3h-3v-4h3z" fill="#e2585d" stroke="#2b1a10" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+x_otro:'<svg viewBox="0 0 32 32"><ellipse cx="16" cy="21" rx="7" ry="6" fill="#8c8578" stroke="#2b1a10" stroke-width="2"/><circle cx="7.5" cy="13" r="3" fill="#8c8578" stroke="#2b1a10" stroke-width="1.8"/><circle cx="12.5" cy="8" r="3" fill="#8c8578" stroke="#2b1a10" stroke-width="1.8"/><circle cx="19.5" cy="8" r="3" fill="#8c8578" stroke="#2b1a10" stroke-width="1.8"/><circle cx="24.5" cy="13" r="3" fill="#8c8578" stroke="#2b1a10" stroke-width="1.8"/></svg>',
 pipeta:'<svg viewBox="0 0 32 32"><g transform="rotate(-45 16 16)"><path d="M0.5 16h6" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="14.2" width="3.2" height="3.6" rx=".6" fill="#b9c2cc" stroke="#2b1a10" stroke-width="1.4"/><rect x="9" y="11" width="14" height="10" rx="1.8" fill="#eef7fc" stroke="#2b1a10" stroke-width="2"/><rect x="10.4" y="12.4" width="7.6" height="7.2" rx=".6" fill="#3fb36b"/><path d="M12.5 11v3.2M15.5 11v3.2M18.5 11v3.2" stroke="#2b1a10" stroke-width="1.3"/><path d="M23 8.5v15" stroke="#2b1a10" stroke-width="2.4" stroke-linecap="round"/><path d="M23 16h5" stroke="#2b1a10" stroke-width="2.2"/><path d="M28.5 12v8" stroke="#2b1a10" stroke-width="2.6" stroke-linecap="round"/></g></svg>',
 comida:'<svg viewBox="0 0 32 32"><path d="M3 16h26l-3 10H6z" fill="#d63a3f" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><circle cx="11" cy="13" r="3" fill="#a5672a"/><circle cx="17" cy="12" r="3" fill="#c07a30"/><circle cx="22" cy="14" r="2.6" fill="#a5672a"/></svg>',
 agua:'<svg viewBox="0 0 32 32"><path d="M16 3c5 7 9 12 9 17a9 9 0 0 1-18 0c0-5 4-10 9-17z" fill="#4fa3e0" stroke="#2b1a10" stroke-width="2"/><path d="M12 21a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
@@ -348,7 +383,7 @@ filtro:'<svg viewBox="0 0 32 32"><rect x="7" y="9" width="18" height="21" rx="3"
 arenero:'<svg viewBox="0 0 32 32"><path d="M3 14h26l-2 13H5z" fill="#8f7aa8" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round"/><path d="M6 14c3-3 6-3 9 0 3-3 7-3 11 0" fill="#e9cf9b" stroke="#2b1a10" stroke-width="2"/></svg>'
 };
 const SEASONS={invierno:{d:14,n:'invierno'},verano:{d:7,n:'verano'}};
-const TASKS=[
+const BASE=[
  {id:'pipeta',name:'Pipeta',what:'Desparasitante, cada 4 meses',months:4},
  {id:'comida',name:'Comida',what:'Echarla cada 2 días',days:2,daily:true},
  {id:'agua_salon',name:'Fuente del salón',water:true,icon:'agua',store:'agua',sub:'salon'},
@@ -357,6 +392,21 @@ const TASKS=[
  {id:'filtro_gimnasio',name:'Filtro fuente del gimnasio',what:'Limpiar el filtro, cada mes',months:1,icon:'filtro',store:'agua',sub:'filtro_gimnasio'},
  {id:'arenero',name:'Arenero',what:'Cambiarlo cada 4 días',days:4}
 ];
+/* ---- tareas añadidas por el usuario (se guardan en "ajustes"; su historial va con las fuentes, en "agua") ---- */
+const UNITS={d:['día','días'],w:['semana','semanas'],m:['mes','meses'],y:['año','años']};
+const XCOL=['#c2185b','#b8860b','#455a64','#00796b','#6d4c41','#e65100','#3949ab','#7cb342'];
+const okExtra=x=>x&&/^x[a-z0-9]{3,12}$/.test(x.id)&&typeof x.name==='string'&&x.name.trim()&&(x.u==='once'||(UNITS[x.u]&&x.n>=1&&x.n<=999));
+const everyTxt=x=>x.u==='once'?'Una sola vez':'Cada '+(x.n===1?UNITS[x.u][0]:x.n+' '+UNITS[x.u][1]);
+let TASKS=BASE.slice();
+function rebuild(){
+ if(!Array.isArray(S.extra))S.extra=[];
+ S.extra=S.extra.filter(okExtra);
+ TASKS=BASE.concat(S.extra.map(x=>{
+  const t={id:x.id,name:x.name.trim(),what:everyTxt(x),custom:true,icon:'x_'+(['vacuna','pastilla','vet','otro'].includes(x.i)?x.i:'otro'),store:'agua',sub:x.id};
+  if(x.u==='once')t.once=true;else if(x.u==='d')t.days=x.n;else if(x.u==='w')t.days=x.n*7;else if(x.u==='m')t.months=x.n;else t.months=x.n*12;
+  COL[x.id]=x.c||XCOL[0];SHORT[x.id]=t.name;TAG[x.id]=(t.name.replace(/[^\p{L}\p{N}]/gu,'').slice(0,3)||'Tar').replace(/^./,c=>c.toUpperCase());
+  return t}));
+}
 const API=(window.MANGO_CONFIG&&window.MANGO_CONFIG.url||'').trim();
 const KEY=String(window.MANGO_CONFIG&&window.MANGO_CONFIG.clave||'').trim();
 const LS='mango-app-v2',LSU='mango-app-user-v2';
@@ -365,6 +415,7 @@ let S={tasks:{},season:'auto',love:{date:'',n:0}};
 let U={name:'',key:''};
 try{const r=localStorage.getItem(LS);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 if(S.season!=='auto'&&S.season!=='invierno'&&S.season!=='verano')S.season='auto';
+if(!Array.isArray(S.extra))S.extra=[];
 try{const r=localStorage.getItem(LSU);if(r)U=Object.assign(U,JSON.parse(r))}catch(e){}
 const pending=new Map();let undoFn=null,toastT=0;
 const $=id=>document.getElementById(id);
@@ -390,6 +441,7 @@ function info(t){
  const rec=S.tasks[t.id];
  const interval=t.months?null:(t.water?waterDays():t.days);
  if(!rec||!okDate(rec.last))return{none:true,interval};
+ if(t.once)return{rec,next:null,left:Infinity,pct:100,interval};
  const next=t.months?addMonths(rec.last,t.months):addDays(rec.last,interval);
  const total=diff(rec.last,next)||1,gone=diff(rec.last,today()),left=diff(today(),next);
  return{rec,next,left,pct:Math.max(4,Math.min(100,gone/total*100)),interval};
@@ -398,6 +450,7 @@ function info(t){
 const bowlDue=(t,i)=>t.id==='comida'&&!i.none&&i.rec.last===addDays(today(),-1);
 function status(i,t){
  if(i.none)return['warn','Sin empezar'];
+ if(t.once)return['ok','Hecha'];
  if(i.left<0)return['late','Atrasada '+(-i.left)+(i.left===-1?' día':' días')];
  if(i.left===0)return['late','Toca hoy'];
  if(t.daily&&i.rec.last===today())return['ok','Hecho hoy'];
@@ -462,8 +515,9 @@ function render(){
    <div class="bar"><i style="width:${i.none?0:i.pct}%"></i></div>
    <div class="more">
     <p class="what">${esc(what)}</p>
-    ${i.none?'':`<div class="meta"><span>Próxima: <b>${fmt(i.next)}</b></span>${hist?`<span>Antes: ${hist}</span>`:''}</div>`}
+    ${i.none?'':`<div class="meta"><span>${i.next?`Próxima: <b>${fmt(i.next)}</b>`:'No se repite'}</span>${hist?`<span>Antes: ${hist}</span>`:''}</div>`}
     <div class="edit on"><span class="lbl">Otra fecha:</span><input type="date" max="${t0}" value="${t0}" aria-label="Día en que lo hiciste"><input type="time" value="${nowHM()}" aria-label="Hora a la que lo hiciste"><button class="sec" data-a="save">Guardar</button></div>
+    ${t.custom?`<div class="cust"><button class="sec" data-a="xedit">Editar tarea</button><button class="sec del" data-a="xdel">Borrar tarea</button></div>`:''}
    </div>
   </article>`}).join('');
  const hoy=parse(t0).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
@@ -546,6 +600,7 @@ function apply(raw){
  const data={};for(const[k,v]of Object.entries(raw||{}))if(v&&v.v===2)data[k]=v;
  /* La hoja de Google manda: lo que no está en ella se borra del móvil */
  const keep={};for(const k of pending.keys())keep[k]=true;
+ if(!keep.ajustes){const a=data.ajustes;S.extra=a&&Array.isArray(a.extra)?a.extra:[];rebuild()}
  for(const t of TASKS){
   const key=t.store||t.id;if(keep[key])continue;
   const v=data[key],r=v?(t.sub?v[t.sub]:v):null,n=r?norm(r):null;
@@ -593,9 +648,9 @@ async function flush(){
  if(!API||!U.name)return;
  for(const[k,v]of [...pending]){
   try{
-   let send=v;
+   let send=v,curK=null;
    if(v&&v._ops){
-    const j=await call({op:'get'}),cur=j.data&&j.data[k]&&j.data[k].v===2?j.data[k]:{};
+    const j=await call({op:'get'}),cur=j.data&&j.data[k]&&j.data[k].v===2?j.data[k]:{};curK=cur;
     const fresh=pending.get(k)===v;
     send={v:2};
     const group=TASKS.filter(t=>(t.store||t.id)===k);
@@ -612,6 +667,8 @@ async function flush(){
     if(r&&(r.hist||r.d!==undefined))Object.assign(t.sub?(body[t.sub]={}):body,pack(norm(r)));
    }
    if(!TASKS.some(t=>(t.store||t.id)===k))for(const x of Object.keys(send))if(x!=='_log'&&x!=='_ops')body[x]=send[x];
+   /* conserva lo que haya en la hoja que este móvil aún no conoce (p. ej. tareas añadidas desde otro móvil) */
+   if(v&&v._ops&&curK)for(const x of Object.keys(curK))if(!(x in body)&&x!=='_log'&&x!=='v'&&curK[x]&&typeof curK[x]==='object'&&!Array.isArray(curK[x]))body[x]=curK[x];
    await call({op:'set',clave:k,valor:JSON.stringify(Object.assign(body,{_log:v._log||''})),quien:U.name});
    if(pending.get(k)===v)pending.delete(k);saveLocal();render();sync('ok','Guardado en Google Drive')}
   catch(e){sync('err',e.message==='clave'?'La clave de config.js no coincide con la del script de Google.':'Sin conexión. Se enviará cuando vuelva.');return}
@@ -652,10 +709,13 @@ $('list').addEventListener('click',e=>{
  const card=b.closest('.task'),id=card.dataset.id;
  if(b.dataset.a==='done')setLast(id,today(),nowHM());
  else if(b.dataset.a==='toggle'){OPEN.has(id)?OPEN.delete(id):OPEN.add(id);render()}
+ else if(b.dataset.a==='xedit')openX(id);
+ else if(b.dataset.a==='xdel'){const x=S.extra.find(x=>x.id===id);if(x&&confirm('¿Borrar la tarea «'+x.name+'»? También desaparece del calendario.')){S.extra=S.extra.filter(y=>y.id!==id);delete S.tasks[id];OPEN.delete(id);rebuild();putAjustes();render();toast('Tarea borrada',null)}}
  else if(b.dataset.a==='edit')card.querySelector('.edit').classList.toggle('on');
  else if(b.dataset.a==='save'){const v=card.querySelector('input[type=date]').value,h=card.querySelector('input[type=time]').value;if(okDate(v)&&v<=today())setLast(id,v,h)}
 });
-$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.season=b.dataset.s;put('ajustes',{season:S.season});render()});
+const putAjustes=()=>put('ajustes',{season:S.season,extra:S.extra});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.season=b.dataset.s;putAjustes();render()});
 $('undo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('toast').classList.remove('on')});
 const pet=$('pet');let purrT=0,loveT=0;
 pet.addEventListener('click',e=>{
@@ -671,16 +731,50 @@ pet.addEventListener('click',e=>{
  render();
 });
 
+/* ---- añadir / editar tareas ---- */
+let xEditing=null,xIcon='vacuna';
+const XICONS=[['vacuna','Vacuna'],['pastilla','Pastilla'],['vet','Veterinario'],['otro','Otra']];
+function drawXIcons(){$('xico').innerHTML=XICONS.map(([k,n])=>`<button type="button" data-i="${k}" aria-pressed="${k===xIcon}">${ICONS['x_'+k]}<span>${n}</span></button>`).join('')}
+$('xico').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;xIcon=b.dataset.i;drawXIcons()});
+const xUnit=()=>$('xu').closest('.xrep').classList.toggle('once',$('xu').value==='once');
+$('xu').addEventListener('change',xUnit);
+function openX(id){
+ const x=id?S.extra.find(x=>x.id===id):null;xEditing=x?x.id:null;
+ $('xtitle').textContent=x?'Editar tarea':'Nueva tarea';
+ $('xname').value=x?x.name:'';$('xn').value=x&&x.u!=='once'?x.n:1;$('xu').value=x?x.u:'y';xIcon=x?x.i:'vacuna';
+ $('xlast').value='';$('xlast').max=today();$('xlastw').hidden=!!x;$('xerr').textContent='';
+ drawXIcons();xUnit();$('xdlg').showModal();
+}
+$('addt').addEventListener('click',()=>openX(null));
+$('xno').addEventListener('click',()=>$('xdlg').close());
+$('xform').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('xname').value.trim().slice(0,30),u=$('xu').value,n=Math.round(+$('xn').value);
+ if(!name){$('xerr').textContent='Ponle un nombre.';return}
+ if(u!=='once'&&!(n>=1&&n<=999)){$('xerr').textContent='Pon cada cuánto se repite (un número del 1 al 999).';return}
+ const editing=xEditing;
+ if(editing){const x=S.extra.find(x=>x.id===editing);Object.assign(x,{name,u,n:u==='once'?1:n,i:xIcon})}
+ else{
+  const used=S.extra.map(x=>x.c),c=XCOL.find(c=>!used.includes(c))||XCOL[S.extra.length%XCOL.length];
+  const id='x'+Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,4);
+  S.extra.push({id,name,u,n:u==='once'?1:n,i:xIcon,c});
+  rebuild();putAjustes();$('xdlg').close();
+  const last=$('xlast').value;if(okDate(last)&&last<=today()){setLast(id,last,'');return}
+  render();toast('Tarea añadida',null);return;
+ }
+ rebuild();putAjustes();$('xdlg').close();render();toast('Tarea cambiada',null);
+});
+
 /* ---- restablecer ---- */
 $('resetbtn').addEventListener('click',()=>$('reset').showModal());
 $('rno').addEventListener('click',()=>$('reset').close());
 $('resetf').addEventListener('submit',e=>{
  e.preventDefault();$('reset').close();
- S={tasks:{},season:'auto',love:{date:'',n:0}};
+ S={tasks:{},season:'auto',love:{date:'',n:0},extra:[]};
  for(const t of TASKS)if(!t.store)put(t.id,Object.assign({_log:'restablecido'},EMPTY()));
  const ag={_log:'restablecido'};for(const t of TASKS)if(t.store==='agua')ag[t.sub]=EMPTY();put('agua',ag);
- put('carino',{date:'',n:0});put('ajustes',{season:'auto'});
- render();toast('Datos borrados',null);
+ put('carino',{date:'',n:0});put('ajustes',{season:'auto',extra:[]});
+ rebuild();render();toast('Datos borrados',null);
 });
 
 /* ---- configuración ---- */
@@ -714,7 +808,7 @@ function route(){
 }
 window.addEventListener('hashchange',route);route();
 
-render();
+rebuild();render();
 if(!U.name)openSetup('');else{flush();load()}
 /* ---- cambio de día: a las 5:00 se renueva la pantalla de Tareas ---- */
 let shownDay=today();
