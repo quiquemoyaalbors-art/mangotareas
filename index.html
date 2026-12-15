@@ -95,8 +95,6 @@ header.mini h1{font-size:clamp(32px,8vw,44px)}
 .edit input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .hist{font-size:13px;color:var(--soft);margin:10px 0 0}
 .bowl{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--warn) 14%,transparent);font-size:14px;font-weight:700}
-.gadd{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:12px;padding:0 12px;border:1px dashed var(--line);border-radius:14px;color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;text-align:center}
-.gadd svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .resetw{display:flex;justify-content:center;margin-top:18px}.resetw .sec{color:var(--late);border-color:var(--late)}
 .cal{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -273,7 +271,7 @@ dialog .row button{flex:1}
  </section>
  <section class="gcal" id="gcal" hidden>
   <h3>Avisos en el móvil</h3>
-  <p>Añade de una vez el calendario de Mango a tu Google Calendar: se irá llenando solo y te avisará el día que toca la pipeta, las fuentes, los filtros y el arenero. Si prefieres ir una a una, en cada tarea tienes «Añadir la próxima a Google Calendar».</p>
+  <p>Añade de una vez el calendario de Mango a tu Google Calendar: se irá llenando solo y te avisará el día que toca la pipeta, las fuentes, los filtros y el arenero.</p>
   <a class="go" id="gcallink" href="#" target="_blank" rel="noopener">Añadir el calendario completo</a>
  </section>
 </main>
@@ -404,14 +402,6 @@ $('cprev').addEventListener('click',()=>{calM.m--;if(calM.m<0){calM.m=11;calM.y-
 $('cnext').addEventListener('click',()=>{calM.m++;if(calM.m>11){calM.m=0;calM.y++}renderCal()});
 $('cgrid').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;calSel=b.dataset.d;renderCal()});
 
-/* ---- enlace para añadir una sola tarea a Google Calendar ---- */
-const GTITLE={pipeta:'Mango: poner la pipeta',agua_salon:'Mango: rellenar la fuente del salón',agua_gimnasio:'Mango: rellenar la fuente del gimnasio',filtro_salon:'Mango: limpiar el filtro de la fuente del salón',filtro_gimnasio:'Mango: limpiar el filtro de la fuente del gimnasio',arenero:'Mango: cambiar el arenero'};
-function gcalUrl(t,next){
- let d=next;if(d<today())d=addDays(today(),1);
- const ymd=d.replace(/-/g,'');
- const q={action:'TEMPLATE',text:GTITLE[t.id],dates:ymd+'T100000/'+ymd+'T103000',ctz:'Europe/Madrid',details:'Cuando lo hagas, márcalo en la app de Mango: '+location.href.split('#')[0]};
- return 'https://calendar.google.com/calendar/render?'+Object.entries(q).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&amp;');
-}
 
 function render(){
  const t0=today(),pend=[];let bowl=false;
@@ -432,7 +422,6 @@ function render(){
    <div class="meta">${i.none?'<span>Marca la última vez que la hiciste para empezar.</span>':`<span>Última: <b>${fmt(i.rec.last)}${i.rec.hm&&i.rec.hm[i.rec.last]?', '+i.rec.hm[i.rec.last]:''}</b>${by}</span><span>Próxima: <b>${fmt(i.next)}</b></span>`}</div>
    ${hist?`<p class="hist">Antes: ${hist}</p>`:''}
    ${bowlDue(t,i)?'<p class="bowl">Recuerda revisar el cuenco por si se queda corto.</p>':''}
-   ${GTITLE[t.id]?`<a class="gadd" href="${gcalUrl(t,i.none?t0:i.next)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>${i.none?'Añadir a Google Calendar':'Añadir la próxima a Google Calendar'}</a>`:''}
    <div class="acts">
     <button class="go${didToday?' did':''}" data-a="done">${didToday?'✓ Hecho hoy':'Hecho hoy'}</button>
     <button class="sec" data-a="edit">Otra fecha</button>
