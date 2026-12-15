@@ -115,6 +115,11 @@ i.ring{background:transparent;border:2px solid var(--soft)}
 .detail ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .detail li{display:flex;align-items:center;gap:8px}
 .detail p{margin:6px 0 0;color:var(--soft)}
+.gcal{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.gcal[hidden]{display:none}
+.gcal h3{font-size:19px;margin-bottom:4px}
+.gcal p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.gcal .go{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%}
 .season{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
 .season h3{font-size:19px;margin-bottom:4px}
 .season p{margin:0 0 10px;color:var(--soft);font-size:14px}
@@ -212,6 +217,11 @@ dialog .row button{flex:1}
   <div class="key" id="ckey"></div>
   <div class="grid" id="cgrid"></div>
   <div class="detail" id="cdetail" aria-live="polite"></div>
+ </section>
+ <section class="gcal" id="gcal" hidden>
+  <h3>Avisos en el móvil</h3>
+  <p>Añade el calendario de Mango a tu Google Calendar y te avisará el día que toca la pipeta, las fuentes, los filtros y el arenero.</p>
+  <a class="go" id="gcallink" href="#" target="_blank" rel="noopener">Añadir a Google Calendar</a>
  </section>
 </main>
 </div>
@@ -373,6 +383,15 @@ function render(){
  $('whoami').textContent=U.name?'Estás como '+U.name+'.':'';
 }
 
+/* ---- botón de Google Calendar (aparece cuando el script tiene calendario) ---- */
+function setGcal(id){
+ if(typeof id!=='string')return;
+ try{if(id)localStorage.setItem('mango-gcal',id);else localStorage.removeItem('mango-gcal')}catch(e){}
+ $('gcal').hidden=!id;
+ if(id)$('gcallink').setAttribute('href','https://calendar.google.com/calendar/u/0/r?cid='+encodeURIComponent(id));
+}
+try{const g=localStorage.getItem('mango-gcal');if(g)setGcal(g)}catch(e){}
+
 /* ---- Google Drive (Apps Script) ---- */
 function sync(state,txt){$('dot').className='sync '+state;$('note').textContent=txt}
 async function call(params){
@@ -448,7 +467,7 @@ async function load(){
  if(!API){sync('err','Sin conectar a Google Drive: falta la dirección en config.js. Se guarda solo en este móvil.');return}
  if(!U.name||loading)return;
  loading=true;sync('busy','Actualizando…');
- try{const j=await call({op:'get'});apply(j.data);saveLocal();render();sync('ok','Guardado en Google Drive · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}))}
+ try{const j=await call({op:'get'});apply(j.data);setGcal(j.cal);saveLocal();render();sync('ok','Guardado en Google Drive · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}))}
  catch(e){
   if(e.message==='clave')sync('err','La clave de config.js no coincide con la del script de Google.');
   else sync('err','Sin conexión. Se guarda en el móvil y se enviará después.');
